@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PokemonController;
 
+
 Route::get('/', function () {
     return view('welcome');
 });
@@ -20,6 +21,8 @@ Route::middleware('auth')->group(function () {
 
 
 Route::get('/pokemons', [PokemonController::class, 'index'])->name('pokemons.index');
+Route::get('/search-pokemons', [PokemonController::class, 'search']);
 
+Route::get('/test', [PokemonController::class, 'test']);
 
 require __DIR__ . '/auth.php';
