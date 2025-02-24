@@ -14,6 +14,11 @@
     <div class="bg-gradient-to-r from-red-600 to-yellow-400 p-5 text-center border-b-4 border-black">
         <h1 class="text-4xl text-white font-bold drop-shadow-md">PokéBay</h1>
     </div>
+    <!-- Search Bar -->
+    <div class="container mx-auto p-6">
+        <input type="text" id="searchInput" placeholder="Search Pokémon..."
+            class="w-full p-3 border-4 border-black rounded-lg shadow-md focus:outline-none focus:border-red-600">
+    </div>
 
     <!-- Pokémon Grid -->
     <div class="container mx-auto p-6">
@@ -36,7 +41,8 @@
                             @endif
                             @if ($pokemon->secondType)
                                 <li class="bg-green-600 text-white px-3 py-1 rounded-lg">
-                                    {{ ucfirst($pokemon->secondType->name) }}</li>
+                                    {{ ucfirst($pokemon->secondType->name) }}
+                                </li>
                             @endif
                         </ul>
 
@@ -77,7 +83,21 @@
         <p>Gotta Buy 'Em All! | <a href="https://pokeapi.co/" target="_blank"
                 class="text-yellow-400 hover:underline">PokéAPI</a></p>
     </div>
+    <script>
+        document.getElementById('searchInput').addEventListener('input', function () {
+            const searchQuery = this.value.toLowerCase(); // Get the search query
+            const pokemonCards = document.querySelectorAll('.pokemon-card'); // Get all Pokémon cards
 
+            pokemonCards.forEach(card => {
+                const pokemonName = card.querySelector('h2').textContent.toLowerCase(); // Get the Pokémon name
+                if (pokemonName.includes(searchQuery)) {
+                    card.style.display = 'block'; // Show the card if it matches the search query
+                } else {
+                    card.style.display = 'none'; // Hide the card if it doesn't match
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>
