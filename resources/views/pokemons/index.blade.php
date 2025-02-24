@@ -16,8 +16,24 @@
 
     <!-- Header -->
     <div class="bg-gradient-to-r from-red-600 to-yellow-400 p-5 text-center border-b-4 border-black">
-        <h1 class="text-4xl text-white font-bold drop-shadow-md">PokéBay</h1>
+        <div class="container mx-auto flex justify-between items-center">
+            <!-- Title (Centered) -->
+            <div class="flex-1 text-center">
+                <h1 class="text-4xl text-white font-bold drop-shadow-md">
+                    PokéBay
+                </h1>
+            </div>
+
+            <!-- User Button -->
+            <div>
+                <a href="{{ route('pokemons.index', ['q' => $search]) }}"
+                    class="bg-yellow-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-yellow-800 transition-transform transform hover:scale-105">
+                    USER
+                </a>
+            </div>
+        </div>
     </div>
+
 
     <!-- Search Bar -->
     <div class="container mx-auto p-6">
@@ -40,13 +56,14 @@
 
                         <p class="text-lg font-bold">Types:</p>
                         <ul class="flex flex-wrap justify-center gap-2">
-                            @if ($pokemon->firstType)
-                                <li class="bg-blue-600 text-white px-3 py-1 rounded-lg">{{ ucfirst($pokemon->firstType->name) }}
+                            @if ($pokemon->pokeType && $pokemon->pokeType->firstType)
+                                <li class="bg-blue-600 text-white px-3 py-1 rounded-lg">
+                                    {{ ucfirst($pokemon->pokeType->firstType->name) }}
                                 </li>
                             @endif
-                            @if ($pokemon->secondType)
+                            @if ($pokemon->pokeType && $pokemon->pokeType->secondType)
                                 <li class="bg-green-600 text-white px-3 py-1 rounded-lg">
-                                    {{ ucfirst($pokemon->secondType->name) }}
+                                    {{ ucfirst($pokemon->pokeType->secondType->name) }}
                                 </li>
                             @endif
                         </ul>
@@ -59,14 +76,15 @@
                         </ul>
                     </div>
                     <p class="text-xl font-bold text-green-700 mt-3">$ {{ number_format($pokemon->price, 2) }}</p>
-                    <button
+                    <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
                         class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105 mt-4">
                         Buy Now
-                    </button>
+                    </a>
                 </div>
             @endforeach
         </div>
     </div>
+
 
     <!-- Pagination -->
     <div

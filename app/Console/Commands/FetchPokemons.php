@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Http;
 use App\Models\Pokemon;
 use App\Models\Ability;
 use App\Models\Type;
+use App\Models\PokemonStat;
 
 class FetchPokemons extends Command
 {
@@ -75,6 +76,48 @@ class FetchPokemons extends Command
                 ]
             );
         }
+
+        // Fetch and store stats
+        $stats = [
+            'hp' => 0,
+            'attack' => 0,
+            'defense' => 0,
+            'special_attack' => 0,
+            'special_defense' => 0,
+            'speed' => 0
+        ];
+
+        foreach ($pokemonDetails['stats'] as $statData) {
+            $statName = $statData['stat']['name'];
+            $statValue = $statData['base_stat'];
+
+            switch ($statName) {
+                case 'hp':
+                    $stats['hp'] = $statValue;
+                    break;
+                case 'attack':
+                    $stats['attack'] = $statValue;
+                    break;
+                case 'defense':
+                    $stats['defense'] = $statValue;
+                    break;
+                case 'special-attack':
+                    $stats['special_attack'] = $statValue;
+                    break;
+                case 'special-defense':
+                    $stats['special_defense'] = $statValue;
+                    break;
+                case 'speed':
+                    $stats['speed'] = $statValue;
+                    break;
+            }
+        }
+
+        // Insert or update stats
+        PokemonStat::updateOrCreate(
+            ['pokemon_id' => $pokemon->id],
+            $stats
+        );
 
         $this->info("Stored: " . $pokemonDetails['name']);
     }
