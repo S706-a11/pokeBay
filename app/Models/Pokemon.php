@@ -14,17 +14,22 @@ class Pokemon extends Model
 
     // Fetch types from the pivot table
     // Relationship to fetch the first type
+    // Define relationship with PokeType
+    public function pokeType()
+    {
+        return $this->hasOne(PokeType::class, 'pokemon_id');
+    }
+
+    // To access first and second types through PokeType
     public function firstType()
     {
-        return $this->belongsTo(Type::class, 'first_type_id');
+        return $this->hasOneThrough(Type::class, PokeType::class, 'pokemon_id', 'id', 'id', 'first_type_id');
     }
 
     public function secondType()
     {
-        return $this->belongsTo(Type::class, 'second_type_id');
+        return $this->hasOneThrough(Type::class, PokeType::class, 'pokemon_id', 'id', 'id', 'second_type_id');
     }
-
-
 
 
     // Relationship for abilities
