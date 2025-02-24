@@ -10,7 +10,7 @@ class Pokemon extends Model
 {
     protected $table = 'pokemons';
     public $timestamps = false;
-    protected $fillable = ['name', 'weight', 'height', 'image'];
+    protected $fillable = ['name', 'weight', 'height', 'image', 'price'];
 
     // Fetch types from the pivot table
     // Relationship to fetch the first type
@@ -36,5 +36,10 @@ class Pokemon extends Model
     public function abilities()
     {
         return $this->belongsToMany(Ability::class, 'poke_ability');
+    }
+    // In Pokemon.php (Pokemon Model)
+    public function stats()
+    {
+        return $this->hasOne(PokemonStat::class, 'pokemon_id');
     }
 }

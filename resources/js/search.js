@@ -47,7 +47,6 @@ document.getElementById('searchInput').addEventListener('input', function () {
         ${secondTypeName.charAt(0).toUpperCase() + secondTypeName.slice(1)}
     </li>` : '';
 
-
                 const card = `
     <div class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg flex flex-col justify-between h-full">
         <div>
@@ -65,11 +64,12 @@ document.getElementById('searchInput').addEventListener('input', function () {
             </ul>
         </div>
         <p class="text-xl font-bold text-green-700 mt-3">$ ${parseFloat(pokemon.price).toFixed(2)}</p>
-        <button class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105 mt-4">
+        <a href="/pokemon/${pokemon.id}" class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105 mt-4">
             Buy Now
-        </button>
+        </a>
     </div>
 `;
+
 
                 pokemonGrid.innerHTML += card;
             });

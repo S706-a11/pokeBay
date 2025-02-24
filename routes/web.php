@@ -21,8 +21,9 @@ Route::middleware('auth')->group(function () {
 
 
 Route::get('/pokemons', [PokemonController::class, 'index'])->name('pokemons.index');
+Route::get('/pokemon/{id}', [PokemonController::class, 'show'])->name('pokemon.show');
+
 Route::get('/search-pokemons', [PokemonController::class, 'search']);
 
-Route::get('/test', [PokemonController::class, 'test']);
 
 require __DIR__ . '/auth.php';
