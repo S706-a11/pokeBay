@@ -6,10 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PokéBay</title>
     @vite('resources/css/app.css')
-    <!-- JavaScript for Search -->
     @vite('resources/js/search.js')
-
-
+    @vite('resources/js/typeColors.js')
 </head>
 
 <body class="bg-yellow-400 font-comic text-black">
@@ -34,7 +32,6 @@
         </div>
     </div>
 
-
     <!-- Search Bar -->
     <div class="container mx-auto p-6">
         <input type="text" id="searchInput" placeholder="Search Pokémon..."
@@ -57,16 +54,21 @@
                         <p class="text-lg font-bold">Types:</p>
                         <ul class="flex flex-wrap justify-center gap-2">
                             @if ($pokemon->pokeType && $pokemon->pokeType->firstType)
-                                <li class="bg-blue-600 text-white px-3 py-1 rounded-lg">
+                                <li class="pokemon-type text-white px-3 py-1 rounded-lg"
+                                    data-type="{{ strtolower($pokemon->pokeType->firstType->name) }}">
                                     {{ ucfirst($pokemon->pokeType->firstType->name) }}
                                 </li>
                             @endif
+
                             @if ($pokemon->pokeType && $pokemon->pokeType->secondType)
-                                <li class="bg-green-600 text-white px-3 py-1 rounded-lg">
+                                <li class="pokemon-type text-white px-3 py-1 rounded-lg"
+                                    data-type="{{ strtolower($pokemon->pokeType->secondType->name) }}">
                                     {{ ucfirst($pokemon->pokeType->secondType->name) }}
                                 </li>
                             @endif
                         </ul>
+
+
 
                         <p class="text-lg font-bold">Abilities:</p>
                         <ul class="flex flex-wrap justify-center gap-2">
@@ -85,7 +87,6 @@
         </div>
     </div>
 
-
     <!-- Pagination -->
     <div
         class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-white py-3 px-5 rounded-lg shadow-md border-4 border-black">
@@ -99,6 +100,9 @@
         <p>Gotta Buy 'Em All! | <a href="https://pokeapi.co/" target="_blank"
                 class="text-yellow-400 hover:underline">PokéAPI</a></p>
     </div>
+
+
+
 
 </body>
 

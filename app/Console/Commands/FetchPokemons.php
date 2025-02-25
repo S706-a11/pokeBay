@@ -117,9 +117,8 @@ class FetchPokemons extends Command
             ]
         );
 
-        // Store special Pokémon data
         SpecialPokemon::updateOrCreate(
-            ['pokemon_id' => $pokemon->id],
+            ['pokemon_id' => $pokemon->id], // Use 'pokemon_id' as the unique identifier
             [
                 'is_legendary' => $isLegendary,
                 'is_mythical' => $isMythical,
@@ -191,6 +190,8 @@ class FetchPokemons extends Command
             ['pokemon_id' => $pokemon->id],
             $stats
         );
+
+
 
         $this->info("Stored: " . $pokemonDetails['name']);
     }

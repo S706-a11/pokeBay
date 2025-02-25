@@ -34,46 +34,44 @@ document.getElementById('searchInput').addEventListener('input', function () {
                     `<li class="bg-black text-white px-3 py-1 rounded-lg">${ability.name.charAt(0).toUpperCase() + ability.name.slice(1)}</li>`
                 ).join('');
 
-                const firstTypeName = pokemon.poke_type?.first_type?.name;
-                const secondTypeName = pokemon.poke_type?.second_type?.name;
+                const firstTypeName = pokemon.poke_type?.first_type?.name.toLowerCase();
+                const secondTypeName = pokemon.poke_type?.second_type?.name.toLowerCase();
 
                 const firstType = firstTypeName ?
                     `<li class="${typeColors[firstTypeName] || 'bg-gray-400'} text-white px-3 py-1 rounded-lg">
-        ${firstTypeName.charAt(0).toUpperCase() + firstTypeName.slice(1)}
-    </li>` : '';
+                        ${firstTypeName.charAt(0).toUpperCase() + firstTypeName.slice(1)}
+                    </li>` : '';
 
                 const secondType = secondTypeName ?
                     `<li class="${typeColors[secondTypeName] || 'bg-gray-400'} text-white px-3 py-1 rounded-lg">
-        ${secondTypeName.charAt(0).toUpperCase() + secondTypeName.slice(1)}
-    </li>` : '';
+                        ${secondTypeName.charAt(0).toUpperCase() + secondTypeName.slice(1)}
+                    </li>` : '';
 
                 const card = `
-    <div class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg flex flex-col justify-between h-full">
-        <div>
-            <img src="${pokemon.image}" alt="${pokemon.name}" class="border-4 border-black bg-gray-200 p-2 rounded-md mx-auto">
-            <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">${pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1)}</h2>
-            <p class="text-lg"><strong>Height:</strong> ${pokemon.height} m</p>
-            <p class="text-lg"><strong>Weight:</strong> ${pokemon.weight} kg</p>
-            <p class="text-lg font-bold">Types:</p>
-            <ul class="flex flex-wrap justify-center gap-2">
-                ${firstType} ${secondType}
-            </ul>
-            <p class="text-lg font-bold">Abilities:</p>
-            <ul class="flex flex-wrap justify-center gap-2">
-                ${abilities}
-            </ul>
-        </div>
-        <p class="text-xl font-bold text-green-700 mt-3">$ ${parseFloat(pokemon.price).toFixed(2)}</p>
-        <a href="/pokemon/${pokemon.id}" class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105 mt-4">
-            Buy Now
-        </a>
-    </div>
-`;
-
+                    <div class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg flex flex-col justify-between h-full">
+                        <div>
+                            <img src="${pokemon.image}" alt="${pokemon.name}" class="border-4 border-black bg-gray-200 p-2 rounded-md mx-auto">
+                            <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">${pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1)}</h2>
+                            <p class="text-lg"><strong>Height:</strong> ${pokemon.height} m</p>
+                            <p class="text-lg"><strong>Weight:</strong> ${pokemon.weight} kg</p>
+                            <p class="text-lg font-bold">Types:</p>
+                            <ul class="flex flex-wrap justify-center gap-2">
+                                ${firstType} ${secondType}
+                            </ul>
+                            <p class="text-lg font-bold">Abilities:</p>
+                            <ul class="flex flex-wrap justify-center gap-2">
+                                ${abilities}
+                            </ul>
+                        </div>
+                        <p class="text-xl font-bold text-green-700 mt-3">$ ${parseFloat(pokemon.price).toFixed(2)}</p>
+                        <a href="/pokemon/${pokemon.id}" class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105 mt-4">
+                            Buy Now
+                        </a>
+                    </div>
+                `;
 
                 pokemonGrid.innerHTML += card;
             });
-
         })
         .catch(error => console.error('Error fetching Pokémon:', error));
 });
