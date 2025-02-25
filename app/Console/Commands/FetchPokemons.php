@@ -8,6 +8,7 @@ use App\Models\Pokemon;
 use App\Models\Ability;
 use App\Models\Type;
 use App\Models\PokemonStat;
+use App\Models\SpecialPokemon;
 
 class FetchPokemons extends Command
 {
@@ -44,14 +45,86 @@ class FetchPokemons extends Command
     {
         $pokemonDetails = Http::get($pokemonUrl)->json();
 
+        $speciesUrl = $pokemonDetails['species']['url'];
+        // Fetch species data to check legendary/mythical status
+        $speciesDetails = Http::get($speciesUrl)->json();
+
+        $isLegendary = $speciesDetails['is_legendary'];
+        $isMythical = $speciesDetails['is_mythical'];
+
+
         $imageUrl = $pokemonDetails['sprites']['front_default'];
+
+
+        // for Ditto, we need to check if it's a Ditto
+        $isDitto = strtolower($pokemonDetails['name']) === 'ditto';
+
+
+        // Check for Gigantamax and Mega Evolution forms
+        $hasGigantamax = false;
+        $hasMegaEvolution = false;
+
+        foreach ($speciesDetails['varieties'] as $variety) {
+            $varietyName = $variety['pokemon']['name'];
+
+            if (strpos($varietyName, 'gigantamax') !== false) {
+                $hasGigantamax = true;
+            }
+
+            if (strpos($varietyName, 'mega') !== false) {
+                $hasMegaEvolution = true;
+            }
+        }
+
+
+        // Generate a reasonable price
+        $basePrice = 10.00; // Base price for any Pokémon
+        $statTotal = array_sum(array_column($pokemonDetails['stats'], 'base_stat'));
+
+        // Calculate price based on stats
+        $price = $basePrice + ($statTotal * 0.2); // Adjust the multiplier as needed
+
+        // Adjust price for legendary or mythical Pokémon
+        if ($isLegendary || $isMythical) {
+            $price *= 6; // Increase price for legendary/mythical Pokémon
+        }
+        // Adjust price for Gigantamax Pokémon
+        if ($hasGigantamax) {
+            $price *= 3.5; // Increase price for G-Max Pokémon
+        }
+
+        // Adjust price for Mega Evolution Pokémon
+        if ($hasMegaEvolution) {
+            $price *= 4; // Increase price for Mega Pokémon
+        }
+
+        // Adjust price based on evolution stage
+        if ($pokemonDetails['order'] > 150) { // Example condition for higher evolution stages
+            $price *= 1.5;
+        }
+
+        if ($isDitto) {
+            $price = 999999; // Set a fixed price for Ditto
+        }
 
         $pokemon = Pokemon::updateOrCreate(
             ['name' => $pokemonDetails['name']],
             [
-                'weight' => $pokemonDetails['weight'],
-                'height' => $pokemonDetails['height'],
+                'weight' => $pokemonDetails['weight'] / 10,
+                'height' => $pokemonDetails['height'] / 10,
                 'image' => $imageUrl,
+                'price' => $price,
+            ]
+        );
+
+        // Store special Pokémon data
+        SpecialPokemon::updateOrCreate(
+            ['pokemon_id' => $pokemon->id],
+            [
+                'is_legendary' => $isLegendary,
+                'is_mythical' => $isMythical,
+                'has_gigantamax' => $hasGigantamax,
+                'has_mega_evolution' => $hasMegaEvolution,
             ]
         );
 
