@@ -51,8 +51,8 @@
                         <img src="{{ $pokemon->image }}" alt="{{ $pokemon->name }}"
                             class="border-4 border-black bg-gray-200 p-2 rounded-md mx-auto">
                         <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">{{ ucfirst($pokemon->name) }}</h2>
-                        <p class="text-lg"><strong>Height:</strong> {{ $pokemon->height }} dm</p>
-                        <p class="text-lg"><strong>Weight:</strong> {{ $pokemon->weight }} hg</p>
+                        <p class="text-lg"><strong>Height:</strong> {{ $pokemon->height }} m</p>
+                        <p class="text-lg"><strong>Weight:</strong> {{ $pokemon->weight }} kg</p>
 
                         <p class="text-lg font-bold">Types:</p>
                         <ul class="flex flex-wrap justify-center gap-2">

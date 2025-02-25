@@ -75,8 +75,8 @@
             <img src="{{ $pokemon->image }}" alt="{{ $pokemon->name }}"
                 class="border-4 border-black bg-gray-200 p-2 rounded-md mx-auto w-48 h-48 object-cover">
             <h2 class="text-3xl text-red-600 font-bold drop-shadow-md mt-4">{{ ucfirst($pokemon->name) }}</h2>
-            <p class="text-lg mt-2"><strong>Height:</strong> {{ $pokemon->height }} dm</p>
-            <p class="text-lg"><strong>Weight:</strong> {{ $pokemon->weight }} hg</p>
+            <p class="text-lg mt-2"><strong>Height:</strong> {{ $pokemon->height }} m</p>
+            <p class="text-lg"><strong>Weight:</strong> {{ $pokemon->weight }} kg</p>
 
             <!-- Types -->
             <div class="mt-4">
