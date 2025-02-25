@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $pokemon->name }} - PokéBay</title>
     @vite('resources/css/app.css')
+    @vite('resources/js/typeColors.js')
     <!-- Add FontAwesome CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
 </head>
@@ -71,67 +72,91 @@
                 @endif
             </div>
 
+
             <!-- Pokémon Details -->
-            <img src="{{ $pokemon->image }}" alt="{{ $pokemon->name }}"
-                class="border-4 border-black bg-gray-200 p-2 rounded-md mx-auto w-48 h-48 object-cover">
-            <h2 class="text-3xl text-red-600 font-bold drop-shadow-md mt-4">{{ ucfirst($pokemon->name) }}</h2>
-            <p class="text-lg mt-2"><strong>Height:</strong> {{ $pokemon->height }} m</p>
-            <p class="text-lg"><strong>Weight:</strong> {{ $pokemon->weight }} kg</p>
+            <div class="text-center mb-8">
+
+                <img src="{{ $pokemon->image }}" alt="{{ $pokemon->name }}"
+                    class="border-4 border-black bg-gray-200 p-2 rounded-full mx-auto w-48 h-48 object-cover transition-transform duration-300 ease-in-out transform hover:scale-150 hover:shadow-lg">
+                <h2 class="relative z-10 text-4xl text-red-600 font-bold drop-shadow-md mt-12">
+                    {{ ucfirst($pokemon->name) }}
+                </h2>
+            </div>
+
+            <!-- Height and Weight -->
+            <div class="mt-6 text-center">
+                <p><strong class="text-2xl font-bold text-red-500 drop-shadow-md">Height:</strong>
+                    <span class="text-xl font-bold text-red-900 drop-shadow-md">{{ $pokemon->height }} m </span>
+                </p>
+                <p><strong class="text-2xl font-bold text-red-500 drop-shadow-md mt-2">Weight:</strong>
+                    <span class="text-xl font-bold text-red-900 drop-shadow-md"> {{ $pokemon->weight }} kg</span>
+                </p>
+            </div>
 
             <!-- Types -->
-            <div class="mt-4">
-                <p class="text-lg font-bold">Types:</p>
+            <div class="mt-6 text-center">
+                <p class="text-2xl font-bold text-red-600 drop-shadow-md">Types:</p>
                 <ul class="flex flex-wrap justify-center gap-2 mt-2">
                     @if ($pokemon->pokeType->firstType)
-                        <li class="bg-blue-600 text-white px-3 py-1 rounded-lg">
+                        <li class="pokemon-type text-white px-4 py-2 rounded-full text-lg"
+                            data-type="{{ strtolower($pokemon->pokeType->firstType->name) }}">
                             {{ ucfirst($pokemon->pokeType->firstType->name) }}
                         </li>
                     @endif
                     @if ($pokemon->pokeType->secondType)
-                        <li class="bg-green-600 text-white px-3 py-1 rounded-lg">
+                        <li class="pokemon-type text-white px-4 py-2 rounded-full text-lg"
+                            data-type="{{ strtolower($pokemon->pokeType->secondType->name) }}">
                             {{ ucfirst($pokemon->pokeType->secondType->name) }}
                         </li>
                     @endif
                 </ul>
+
             </div>
 
             <!-- Abilities -->
-            <div class="mt-4">
-                <p class="text-lg font-bold">Abilities:</p>
+            <div class="mt-6 text-center">
+                <p class="text-2xl font-bold text-red-600 drop-shadow-md">Abilities:</p>
                 <ul class="flex flex-wrap justify-center gap-2 mt-2">
                     @foreach ($pokemon->abilities as $ability)
-                        <li class="bg-black text-white px-3 py-1 rounded-lg">{{ ucfirst($ability->name) }}</li>
+                        <li class="bg-black text-white px-4 py-2 rounded-full text-lg">{{ ucfirst($ability->name) }}
+                        </li>
                     @endforeach
                 </ul>
             </div>
 
             <!-- Pokémon Stats -->
-            <div class="mt-6">
-                <h3 class="text-2xl font-bold text-red-600 drop-shadow-md">Stats</h3>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
-                    <div class="bg-gray-200 border-2 border-black rounded-lg p-3 text-center">
-                        <p class="text-lg font-bold">HP</p>
-                        <p class="text-xl">{{ $pokemon->stats->hp }}</p>
+            <div class="mt-8 w-full">
+                <h3 class="text-3xl font-bold text-red-600 drop-shadow-md text-center">Stats</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-6 mt-6">
+                    <div
+                        class="bg-gray-100 border-2 border-black rounded-lg p-4 text-center hover:bg-gray-200 transition-colors">
+                        <p class="text-xl font-bold">HP</p>
+                        <p class="text-2xl">{{ $pokemon->stats->hp }}</p>
                     </div>
-                    <div class="bg-gray-200 border-2 border-black rounded-lg p-3 text-center">
-                        <p class="text-lg font-bold">Attack</p>
-                        <p class="text-xl">{{ $pokemon->stats->attack }}</p>
+                    <div
+                        class="bg-gray-100 border-2 border-black rounded-lg p-4 text-center hover:bg-gray-200 transition-colors">
+                        <p class="text-xl font-bold">Attack</p>
+                        <p class="text-2xl">{{ $pokemon->stats->attack }}</p>
                     </div>
-                    <div class="bg-gray-200 border-2 border-black rounded-lg p-3 text-center">
-                        <p class="text-lg font-bold">Defense</p>
-                        <p class="text-xl">{{ $pokemon->stats->defense }}</p>
+                    <div
+                        class="bg-gray-100 border-2 border-black rounded-lg p-4 text-center hover:bg-gray-200 transition-colors">
+                        <p class="text-xl font-bold">Defense</p>
+                        <p class="text-2xl">{{ $pokemon->stats->defense }}</p>
                     </div>
-                    <div class="bg-gray-200 border-2 border-black rounded-lg p-3 text-center">
-                        <p class="text-lg font-bold">Special Attack</p>
-                        <p class="text-xl">{{ $pokemon->stats->special_attack }}</p>
+                    <div
+                        class="bg-gray-100 border-2 border-black rounded-lg p-4 text-center hover:bg-gray-200 transition-colors">
+                        <p class="text-xl font-bold">Special Attack</p>
+                        <p class="text-2xl">{{ $pokemon->stats->special_attack }}</p>
                     </div>
-                    <div class="bg-gray-200 border-2 border-black rounded-lg p-3 text-center">
-                        <p class="text-lg font-bold">Special Defense</p>
-                        <p class="text-xl">{{ $pokemon->stats->special_defense }}</p>
+                    <div
+                        class="bg-gray-100 border-2 border-black rounded-lg p-4 text-center hover:bg-gray-200 transition-colors">
+                        <p class="text-xl font-bold">Special Defense</p>
+                        <p class="text-2xl">{{ $pokemon->stats->special_defense }}</p>
                     </div>
-                    <div class="bg-gray-200 border-2 border-black rounded-lg p-3 text-center">
-                        <p class="text-lg font-bold">Speed</p>
-                        <p class="text-xl">{{ $pokemon->stats->speed }}</p>
+                    <div
+                        class="bg-gray-100 border-2 border-black rounded-lg p-4 text-center hover:bg-gray-200 transition-colors">
+                        <p class="text-xl font-bold">Speed</p>
+                        <p class="text-2xl">{{ $pokemon->stats->speed }}</p>
                     </div>
                 </div>
             </div>
