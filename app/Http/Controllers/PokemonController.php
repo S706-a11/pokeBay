@@ -87,6 +87,24 @@ class PokemonController extends Controller
         return view('pokemons.show', compact('pokemon', 'nextPokemon', 'previousPokemon', 'search'));
     }
 
+    public function stats($id)
+    {
+        $pokemon = Pokemon::with('stats')->find($id);
+
+        if (!$pokemon) {
+            return response()->json(['error' => 'Pokemon ID not found!'], 404);
+        }
+
+        if (!$pokemon->stats) {
+            return response()->json(['error' => 'Stats not found for this Pokémon!'], 404);
+        }
+
+        return response()->json($pokemon->stats);
+    }
+
+
+
+
 
 
 }

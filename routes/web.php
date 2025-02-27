@@ -24,6 +24,8 @@ Route::get('/pokemons', [PokemonController::class, 'index'])->name('pokemons.ind
 Route::get('/pokemon/{id}', [PokemonController::class, 'show'])->name('pokemon.show');
 
 Route::get('/search-pokemons', [PokemonController::class, 'search']);
+Route::get('/stats-pokemons/{id}', [PokemonController::class, 'stats']);
+
 
 
 require __DIR__ . '/auth.php';
