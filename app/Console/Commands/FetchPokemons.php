@@ -58,7 +58,9 @@ class FetchPokemons extends Command
 
         // for Ditto, we need to check if it's a Ditto
         $isDitto = strtolower($pokemonDetails['name']) === 'ditto';
-
+        // Check if the current Pokémon is a Mega or Gigantamax form
+        $isMegaForm = strpos($pokemonDetails['name'], '-mega') !== false;
+        $isGigantamaxForm = strpos($pokemonDetails['name'], '-gmax') !== false;
 
         // Check for Gigantamax and Mega Evolution forms
         $hasGigantamax = false;
@@ -67,13 +69,24 @@ class FetchPokemons extends Command
         foreach ($speciesDetails['varieties'] as $variety) {
             $varietyName = $variety['pokemon']['name'];
 
-            if (strpos($varietyName, 'gigantamax') !== false) {
+            if (strpos($varietyName, '-gmax') !== false) {
                 $hasGigantamax = true;
             }
 
-            if (strpos($varietyName, 'mega') !== false) {
+            if (strpos($varietyName, '-mega') !== false) {
                 $hasMegaEvolution = true;
             }
+        }
+
+
+        // Only mark the base form as having Mega or Gigantamax if the special forms exist
+        if (!$isMegaForm && !$isGigantamaxForm) {
+            // This is the base form
+            // No need to reassign $hasMegaEvolution or $hasGigantamax; they are already set correctly
+        } else {
+            // This is a special form (Mega or Gigantamax), so the base form should not be marked
+            $hasMegaEvolution = false;
+            $hasGigantamax = false;
         }
 
 
@@ -88,19 +101,19 @@ class FetchPokemons extends Command
         if ($isLegendary || $isMythical) {
             $price *= 6; // Increase price for legendary/mythical Pokémon
         }
-        // Adjust price for Gigantamax Pokémon
-        if ($hasGigantamax) {
+        // Adjust price for Gigantamax Pokémon (only if it's the Gigantamax form)
+        if ($isGigantamaxForm) {
             $price *= 3.5; // Increase price for G-Max Pokémon
         }
 
-        // Adjust price for Mega Evolution Pokémon
-        if ($hasMegaEvolution) {
+        // Adjust price for Mega Evolution Pokémon (only if it's the Mega form)
+        if ($isMegaForm) {
             $price *= 4; // Increase price for Mega Pokémon
         }
 
         // Adjust price based on evolution stage
         if ($pokemonDetails['order'] > 150) { // Example condition for higher evolution stages
-            $price *= 1.5;
+            $price *= 1.75;
         }
 
         if ($isDitto) {

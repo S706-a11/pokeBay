@@ -29,4 +29,9 @@ class PokemonStat extends Model
     {
         return $this->belongsTo(Pokemon::class);
     }
+    public function stats()
+    {
+        return $this->hasOne(PokemonStat::class, 'pokemon_id');
+    }
+
 }
