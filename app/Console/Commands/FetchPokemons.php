@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Console\Commands;
-
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use App\Models\Pokemon;
@@ -9,6 +9,7 @@ use App\Models\Ability;
 use App\Models\Type;
 use App\Models\PokemonStat;
 use App\Models\SpecialPokemon;
+
 
 class FetchPokemons extends Command
 {
@@ -54,6 +55,21 @@ class FetchPokemons extends Command
 
 
         $imageUrl = $pokemonDetails['sprites']['front_default'];
+
+        $pokemonName = strtolower($pokemonDetails['name']); // Normalize name
+        $pokemonId = $pokemonDetails['id'];
+
+        $spriteUrl = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/$pokemonId.gif";
+
+        // ✅ Download and Store Locally
+        $localSpritePath = null;
+        $spriteResponse = Http::get($spriteUrl);
+
+        if ($spriteResponse->successful()) {
+            $spriteFileName = "sprites/$pokemonName.gif";
+            Storage::put("public/$spriteFileName", $spriteResponse->body());
+            $localSpritePath = "storage/$spriteFileName";
+        }
 
 
         // for Ditto, we need to check if it's a Ditto
@@ -132,6 +148,7 @@ class FetchPokemons extends Command
                 'image' => $imageUrl,
                 'price' => $price,
                 'quantity_available' => $quantityAvailable,
+                'local_sprite' => $localSpritePath,
             ]
         );
 
