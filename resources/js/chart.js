@@ -11,30 +11,36 @@ document.addEventListener("DOMContentLoaded", async function () {
     try {
         // Fetch stats from the API
         const response = await fetch(`/stats-pokemons/${pokemonId}`);
-
         const data = await response.json();
 
-        // Calculate and display total stats
-        const totalStats = data.hp + data.attack + data.defense + data.special_attack + data.special_defense + data.speed;
+        // Calculate total stats
+        const totalStats =
+            data.hp + data.attack + data.defense + data.special_attack + data.special_defense + data.speed;
         document.getElementById("totalStats").innerText = `Total Stats: ${totalStats}`;
 
-        // Chart.js Radar Chart
+        // Get chart context
         const ctx = document.getElementById("statsChart").getContext("2d");
 
+        // Create a gradient for background color
+        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, "rgba(255, 99, 132, 0.4)"); // Red
+        gradient.addColorStop(1, "rgba(54, 162, 235, 0.4)"); // Blue
+
+        // Radar chart with improved design
         new Chart(ctx, {
             type: "radar",
             data: {
                 labels: [
-                    `HP ${data.hp}`,
-                    `Attack ${data.attack}`,
-                    `Defense ${data.defense}`,
-                    `Sp. Atk ${data.special_attack}`,
-                    `Sp. Def ${data.special_defense}`,
-                    `Speed ${data.speed}`,
+                    `❤️ HP (${data.hp})`,
+                    `🗡️ Attack (${data.attack})`,
+                    `🛡️ Defense (${data.defense})`,
+                    `🔮 Sp. Atk (${data.special_attack})`,
+                    `🛡️ Sp. Def (${data.special_defense})`,
+                    `⚡ Speed (${data.speed})`,
                 ],
                 datasets: [
                     {
-                        label: "Pokemon Stats",
+                        label: `${window.pokemonName || "Pokémon"} Stats`,
                         data: [
                             data.hp,
                             data.attack,
@@ -43,22 +49,23 @@ document.addEventListener("DOMContentLoaded", async function () {
                             data.special_defense,
                             data.speed,
                         ],
-                        backgroundColor: "rgb(163, 203, 248)",
-                        borderColor: "rgba(54, 162, 235, 1)",
-                        borderWidth: 2,
-                        pointBackgroundColor: "rgba(255, 99, 132, 1)",
+                        backgroundColor: gradient,
+                        borderColor: "rgba(255, 205, 86, 1)", // Gold border
+                        borderWidth: 3,
+                        pointBackgroundColor: "rgba(255, 159, 64, 1)", // Orange
                         pointBorderColor: "#fff",
-                        pointRadius: 5,
-                        pointHoverRadius: 8,
-                        pointHoverBackgroundColor: "yellow",
+                        pointRadius: 6,
+                        pointHoverRadius: 10,
+                        pointHoverBackgroundColor: "rgba(0, 255, 127, 1)", // Neon green
                     },
                 ],
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 animation: {
-                    duration: 1000,
-                    easing: "easeOutBounce",
+                    duration: 1500,
+                    easing: "easeInOutQuad",
                 },
                 plugins: {
                     legend: {
@@ -66,26 +73,37 @@ document.addEventListener("DOMContentLoaded", async function () {
                         labels: {
                             color: "black",
                             font: {
-                                size: 16,
+                                size: 18,
                                 weight: "bold",
+                                family: "Arial",
                             },
                         },
                     },
                 },
                 scales: {
                     r: {
-                        angleLines: { display: true },
-                        grid: { display: false },
-                        ticks: { display: false },
+                        angleLines: { display: true, color: "rgba(0, 0, 0, 0.2)" },
+                        grid: { display: true, color: "rgba(0, 0, 0, 0.1)" },
+                        ticks: {
+                            display: false, // Hide numbers
+                        },
                         pointLabels: {
                             color: "black",
                             font: {
-                                size: 14,
+                                size: 16,
                                 weight: "bold",
                             },
                         },
                         suggestedMin: 0,
-                        suggestedMax: 150,
+                        suggestedMax: Math.max(
+                            100,
+                            data.hp,
+                            data.attack,
+                            data.defense,
+                            data.special_attack,
+                            data.special_defense,
+                            data.speed
+                        ) + 20,
                     },
                 },
             },
