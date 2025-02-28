@@ -94,31 +94,35 @@ class FetchPokemons extends Command
         $basePrice = 10.00; // Base price for any Pokémon
         $statTotal = array_sum(array_column($pokemonDetails['stats'], 'base_stat'));
 
-        // Calculate price based on stats
-        $price = $basePrice + ($statTotal * 0.2); // Adjust the multiplier as needed
+        // Base price calculation based on stats
+        $price = $basePrice + ($statTotal * 0.2); // Adjust multiplier as needed
 
-        // Adjust price for legendary or mythical Pokémon
+        // Default quantity based on stats
+        $quantityAvailable = ($statTotal > 500) ? rand(5, 20) : rand(50, 100);
+
+        // Adjustments for special Pokémon
         if ($isLegendary || $isMythical) {
-            $price *= 6; // Increase price for legendary/mythical Pokémon
-        }
-        // Adjust price for Gigantamax Pokémon (only if it's the Gigantamax form)
-        if ($isGigantamaxForm) {
-            $price *= 3.5; // Increase price for G-Max Pokémon
-        }
-
-        // Adjust price for Mega Evolution Pokémon (only if it's the Mega form)
-        if ($isMegaForm) {
-            $price *= 4; // Increase price for Mega Pokémon
+            $price *= 6;
+            $quantityAvailable = rand(1, 3);
+        } elseif ($isMegaForm) {
+            $price *= 4;
+            $quantityAvailable = rand(2, 5);
+        } elseif ($isGigantamaxForm) {
+            $price *= 3.5;
+            $quantityAvailable = rand(2, 5);
         }
 
-        // Adjust price based on evolution stage
-        if ($pokemonDetails['order'] > 150) { // Example condition for higher evolution stages
+        // Additional adjustment for higher evolution stages
+        if ($pokemonDetails['order'] > 150) {
             $price *= 1.75;
         }
 
+        // Special case for Ditto
         if ($isDitto) {
-            $price = 999999; // Set a fixed price for Ditto
+            $price = 999999;
+            $quantityAvailable = 1;
         }
+
 
         $pokemon = Pokemon::updateOrCreate(
             ['name' => $pokemonDetails['name']],
@@ -127,6 +131,7 @@ class FetchPokemons extends Command
                 'height' => $pokemonDetails['height'] / 10,
                 'image' => $imageUrl,
                 'price' => $price,
+                'quantity_available' => $quantityAvailable,
             ]
         );
 
