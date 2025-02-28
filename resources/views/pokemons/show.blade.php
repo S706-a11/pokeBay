@@ -141,6 +141,13 @@
                     Confirm Purchase
                 </button>
             </div>
+            <div class="mt-3">
+                <p class="text-lg font-bold {{ $pokemon->quantity_available > 0 ? 'text-blue-600' : 'text-red-600' }}">
+                    Stock:
+                    {{ $pokemon->quantity_available > 0 ? $pokemon->quantity_available . ' left' : 'Out of Stock' }}
+                </p>
+            </div>
+
         </div>
     </div>
 

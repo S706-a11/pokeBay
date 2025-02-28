@@ -10,7 +10,7 @@ class Pokemon extends Model
 {
     protected $table = 'pokemons';
     public $timestamps = false;
-    protected $fillable = ['name', 'weight', 'height', 'image', 'price'];
+    protected $fillable = ['name', 'weight', 'height', 'image', 'price', 'quantity_available'];
 
     // Fetch types from the pivot table
     // Relationship to fetch the first type

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PokéBay</title>
     @vite('resources/css/app.css')
+    @vite('resources/css/indexAnimation.css')
     @vite('resources/js/search.js')
     @vite('resources/js/typeColors.js')
 </head>
@@ -39,14 +40,17 @@
     </div>
 
     <!-- Pokémon Grid -->
-    <div class="container mx-auto p-6">
+    <div class="container mx-auto p-6 animate-fade-in">
+
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
             @foreach ($pokemons as $pokemon)
-                <div
-                    class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg shadow-black flex flex-col justify-between h-full">
+                <div class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg shadow-black flex flex-col justify-between h-full 
+                                         transition-transform transform hover:scale-105 hover:shadow-xl duration-300">
+
                     <div>
                         <img src="{{ $pokemon->image }}" alt="{{ $pokemon->name }}"
-                            class="border-4 border-black bg-gray-200 p-2 rounded-md mx-auto">
+                            class="border-4 border-black bg-gray-200 p-2 rounded-md mx-auto animate-floating">
+
                         <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">{{ ucfirst($pokemon->name) }}</h2>
                         <p class="text-lg"><strong>Height:</strong> {{ $pokemon->height }} m</p>
                         <p class="text-lg"><strong>Weight:</strong> {{ $pokemon->weight }} kg</p>
@@ -78,10 +82,17 @@
                         </ul>
                     </div>
                     <p class="text-xl font-bold text-green-700 mt-3">$ {{ number_format($pokemon->price, 2) }}</p>
-                    <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
-                        class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105 mt-4">
+                    <p class="text-lg font-bold {{ $pokemon->quantity_available > 0 ? 'text-blue-600' : 'text-red-600' }}">
+                        Stock:
+                        {{ $pokemon->quantity_available > 0 ? $pokemon->quantity_available . ' left' : 'Out of Stock' }}
+                    </p>
+
+                    <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}" class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
+                    transition-transform transform hover:scale-105 active:scale-95 duration-200">
                         Buy Now
                     </a>
+
+
                 </div>
             @endforeach
         </div>
