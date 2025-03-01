@@ -42,4 +42,9 @@ class Pokemon extends Model
     {
         return $this->hasOne(PokemonStat::class, 'pokemon_id');
     }
+
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class);
+    }
 }

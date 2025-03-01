@@ -9,6 +9,7 @@
     @vite('resources/css/indexAnimation.css')
     @vite('resources/js/search.js')
     @vite('resources/js/typeColors.js')
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
 </head>
 
 <body class="bg-yellow-400 font-comic text-black">
@@ -23,15 +24,46 @@
                 </h1>
             </div>
 
+            @auth
+                        @php
+                            $cart = \App\Models\Cart::where('user_id', auth()->id())->first();
+                            $cartCount = $cart ? $cart->cartItems()->sum('quantity') : 0;
+                        @endphp
+
+                        <!-- Cart Button -->
+                        <div class="relative mr-2">
+                            <a href="{{ route('cart.index') }}"
+                                class="bg-gradient-to-r from-green-600 to-blue-500 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-green-700 hover:to-blue-600 transition-transform transform hover:scale-110">
+                                <i class="fas fa-shopping-cart"></i>
+                            </a>
+
+                            @if ($cartCount > 0)
+                                <span
+                                    class="absolute top-0 right-0 -mt-2 -mr-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">
+                                    {{ $cartCount }}
+                                </span>
+                            @endif
+                        </div>
+            @endauth
+
             <!-- User Button -->
             <div>
-                <a href="{{ route('pokemons.index', ['q' => $search]) }}"
-                    class="bg-yellow-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-yellow-800 transition-transform transform hover:scale-105">
-                    USER
-                </a>
+                @auth
+                    <a href="{{ route('pokemons.index', ['q' => $search]) }}"
+                        class="bg-yellow-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-yellow-800 transition-transform transform hover:scale-105">
+                        USER
+                    </a>
+                @else
+                    <a href="{{ route('login') }}"
+                        class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-blue-700 hover:to-purple-600 transition-transform transform hover:scale-110">
+                        LOGIN
+                    </a>
+                @endauth
             </div>
         </div>
     </div>
+
+
 
     <!-- Search Bar -->
     <div class="container mx-auto p-6">
@@ -46,7 +78,7 @@
             @foreach ($pokemons as $pokemon)
                         <div
                             class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg shadow-black flex flex-col justify-between h-full 
-                                                                                 transition-transform transform hover:scale-105 hover:shadow-xl duration-300">
+                                                                                                                                             transition-transform transform hover:scale-105 hover:shadow-xl duration-300">
 
                             <div>
                                 @php
@@ -95,7 +127,7 @@
 
                             <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
                                 class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
-                                                            transition-transform transform hover:scale-105 active:scale-95 duration-200">
+                                                                                                                        transition-transform transform hover:scale-105 active:scale-95 duration-200">
                                 Buy Now
                             </a>
 
