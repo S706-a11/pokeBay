@@ -59,7 +59,7 @@ function createPokemonCard(pokemon, index) {
     const pokemonImage = document.createElement("img");
     pokemonImage.src = threeDModelUrl;
     pokemonImage.alt = pokemon.name;
-    pokemonImage.className = " p-2 rounded-md mx-auto animate-floating";
+    pokemonImage.className = " p-2 rounded-zmd mx-auto animate-floating";
     pokemonImage.onerror = function () {
         this.onerror = null; // Prevent infinite loop
         this.src = defaultImageUrl;
