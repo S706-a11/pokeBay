@@ -39,23 +39,23 @@
             <div class="flex items-center gap-4">
 
                 @auth
-                                <a href="{{ route('cart.index') }}"
-                                    class="bg-gradient-to-r from-green-600 to-blue-500 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-green-700 hover:to-blue-600 transition-transform transform hover:scale-110 relative">
-                                    <i class="fas fa-shopping-cart"></i>
-                                    @auth
-                                                        @php
-                                                            $cart = \App\Models\Cart::where('user_id', auth()->id())->first();
-                                                            $cartCount = $cart ? $cart->cartItems()->sum('quantity') : 0;
-                                                        @endphp
+                            <a href="{{ route('cart.index') }}"
+                                class="bg-gradient-to-r from-green-600 to-blue-500 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-green-700 hover:to-blue-600 transition-transform transform hover:scale-110 relative">
+                                <i class="fas fa-shopping-cart"></i>
+                                @auth
+                                                @php
+                                                    $cart = \App\Models\Cart::where('user_id', auth()->id())->first();
+                                                    $cartCount = $cart ? $cart->cartItems()->sum('quantity') : 0;
+                                                @endphp
 
-                                                        @if ($cartCount > 0)
-                                                            <span class="absolute -top-2 -right-2 bg-red-600 text-white text-xs px-2 py-1 rounded-full">
-                                                                {{ $cartCount }}
-                                                            </span>
-                                                        @endif
-                                    @endauth
+                                                @if ($cartCount > 0)
+                                                    <span class="absolute -top-2 -right-2 bg-red-600 text-white text-xs px-2 py-1 rounded-full">
+                                                        {{ $cartCount }}
+                                                    </span>
+                                                @endif
+                                @endauth
 
-                                </a>
+                            </a>
                 @endauth
                 @guest
                     <a href="{{ route('login') }}"
@@ -168,42 +168,57 @@
                             @endforeach
                         </ul>
                     </div>
+
+
                 </div>
 
             </div>
+
 
 
             <!-- Price, Stock, and Add to Cart Button -->
             <div class="mt-6 flex flex-col items-center gap-4">
                 <div class="flex items-center gap-4">
                     <p class="text-2xl font-bold text-green-700">$ {{ number_format($pokemon->price, 2) }}</p>
-
-
                 </div>
 
                 @auth
                     <form action="{{ route('cart.add', $pokemon->id) }}" method="POST">
                         @csrf
-                        <button type="submit"
-                            class="bg-gradient-to-r from-red-600 to-yellow-500 text-white px-6 py-2 md:px-8 md:py-3 text-base md:text-lg font-bold border-4 border-black rounded-lg shadow-lg 
-                                                hover:from-red-700 hover:to-yellow-600 transition-all transform hover:scale-105 hover:shadow-xl animate-pulse">
-                            Add to Cart
-                        </button>
+                        <!-- Ability Selection Dropdown -->
+                        <div class="mt-4">
+                            <label for="ability" class="text-lg font-bold text-red-600 drop-shadow-md">Select
+                                Ability:</label>
+                            <select name="ability_id" id="ability"
+                                class="mt-2 bg-white border-2 border-black rounded-lg px-4 py-2 text-lg font-bold shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                                @foreach ($pokemon->abilities as $ability)
+                                    <option value="{{ $ability->id }}">{{ ucfirst($ability->name) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Add to Cart Button -->
+                        <div class="mt-6">
+                            <button type="submit"
+                                class="bg-gradient-to-r from-red-600 to-yellow-500 text-white px-6 py-2 md:px-8 md:py-3 text-base md:text-lg font-bold border-4 border-black rounded-lg shadow-lg 
+                                            hover:from-red-700 hover:to-yellow-600 transition-all transform hover:scale-105 hover:shadow-xl animate-pulse">
+                                Add to Cart
+                            </button>
+                        </div>
                     </form>
                 @else
                     <a href="{{ route('login') }}"
                         class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-6 py-2 md:px-8 md:py-3 text-base md:text-lg font-bold border-4 border-black rounded-lg shadow-lg 
-                                            hover:from-blue-700 hover:to-purple-600 transition-all transform hover:scale-105 hover:shadow-xl animate-wiggle">
+                                    hover:from-blue-700 hover:to-purple-600 transition-all transform hover:scale-105 hover:shadow-xl animate-wiggle">
                         Login to Add to Cart
                     </a>
                 @endauth
 
                 <!-- Stock Notification -->
                 <p class="text-lg font-bold px-4 py-2 rounded-full shadow-md  w-52 text-center
-            {{ $pokemon->quantity_available > 0 ? 'bg-green-500 text-white' : 'bg-red-600 text-white' }}">
+        {{ $pokemon->quantity_available > 0 ? 'bg-green-500 text-white' : 'bg-red-600 text-white' }}">
                     {{ $pokemon->quantity_available > 0 ? $pokemon->quantity_available . ' in Stock' : 'Out of Stock' }}
                 </p>
-
             </div>
 
 

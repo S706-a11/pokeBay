@@ -19,12 +19,18 @@ class CartController extends Controller
             return redirect()->route('login')->with('error', 'You must be logged in to add items to cart.');
         }
 
+        // Validate the request
+        $request->validate([
+            'ability_id' => 'required|exists:abilities,id', // Ensure the ability exists
+        ]);
+
         // Get or create cart
         $cart = Cart::firstOrCreate(['user_id' => $user->id]);
 
         // Check if item is already in the cart
         $cartItem = CartItem::where('cart_id', $cart->id)
             ->where('pokemon_id', $pokemon_id)
+            ->where('ability_id', $request->ability_id) // Check for the same abilit
             ->first();
 
         if ($cartItem) {
@@ -35,6 +41,7 @@ class CartController extends Controller
             $cartItem = new CartItem();
             $cartItem->cart_id = $cart->id;
             $cartItem->pokemon_id = $pokemon_id;
+            $cartItem->ability_id = $request->ability_id;
             $cartItem->quantity = 1;
         }
 
@@ -89,10 +96,10 @@ class CartController extends Controller
             return view('cart.index', ['cartItems' => []]);
         }
 
-        $cartItems = CartItem::where('cart_id', $cart->id)->with('pokemon')->get();
+        $cartItems = CartItem::where('cart_id', $cart->id)->with(['pokemon', 'ability'])->get();
 
         return view('cart.index', compact('cartItems'));
     }
-    
+
 
 }

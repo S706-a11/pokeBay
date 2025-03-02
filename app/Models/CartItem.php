@@ -9,7 +9,7 @@ class CartItem extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['cart_id', 'pokemon_id', 'quantity'];
+    protected $fillable = ['cart_id', 'pokemon_id', 'quantity', 'ability_id',];
 
     public function cart()
     {
@@ -19,5 +19,9 @@ class CartItem extends Model
     public function pokemon()
     {
         return $this->belongsTo(Pokemon::class, 'pokemon_id');
+    }
+    public function ability()
+    {
+        return $this->belongsTo(Ability::class, 'ability_id');
     }
 }

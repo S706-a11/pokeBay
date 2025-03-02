@@ -45,4 +45,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function pokemons()
+    {
+        return $this->hasMany(UserPokemon::class);
+    }
 }

@@ -44,6 +44,12 @@
                                 </span>
                             @endif
                         </div>
+
+                        <a href="{{ route('user.pokemon') }}"
+                            class="bg-blue-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-blue-800 transition-transform transform hover:scale-105">
+                            <i class="fas fa-box"></i> My Pokémon
+                        </a>
+
             @endauth
 
             <!-- User Button -->
@@ -78,7 +84,7 @@
             @foreach ($pokemons as $pokemon)
                         <div
                             class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg shadow-black flex flex-col justify-between h-full 
-                                                                                                                                             transition-transform transform hover:scale-105 hover:shadow-xl duration-300">
+                                                                                                                                                         transition-transform transform hover:scale-105 hover:shadow-xl duration-300">
 
                             <div>
                                 @php
@@ -127,7 +133,7 @@
 
                             <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
                                 class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
-                                                                                                                        transition-transform transform hover:scale-105 active:scale-95 duration-200">
+                                                                                                                                    transition-transform transform hover:scale-105 active:scale-95 duration-200">
                                 Buy Now
                             </a>
 

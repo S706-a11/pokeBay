@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout - PokéBay</title>
     @vite('resources/css/app.css')
+    @vite('resources/js/typeColors.js')
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
 </head>
 
@@ -58,26 +59,57 @@
                                         $threeDModelUrl = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$item->pokemon->id}.gif";
                                         $imageUrl = $item->pokemon->image;
                                     @endphp
-                                    <li class="flex items-center bg-gray-100 p-4 rounded-lg shadow-md gap-4 border-2 border-black">
+                                    <li
+                                        class="flex flex-col md:flex-row items-center bg-gray-100 p-4 rounded-lg shadow-md gap-4 border-2 border-black">
                                         <!-- Pokémon Image -->
                                         <img src="{{ $threeDModelUrl }}" alt="{{ $item->pokemon->name }}"
                                             class="w-16 h-16 object-cover rounded-lg p-1"
                                             onerror="this.onerror=null; this.src='{{ $imageUrl }}';" loading="lazy">
 
-                                        <!-- Pokémon Name -->
-                                        <span class="text-lg font-semibold flex-1">{{ $item->pokemon->name }}</span>
+                                        <!-- Pokémon Details -->
+                                        <div class="flex-1 text-center md:text-left">
+                                            <h3 class="text-lg font-semibold">{{ ucfirst($item->pokemon->name) }}</h3>
+                                            <div class="flex flex-wrap justify-center md:justify-start gap-2 mt-2">
+                                                <p class="text-sm font-bold text-red-600">Types:</p>
+                                                @if ($item->pokemon->pokeType->firstType)
+                                                    <span class="pokemon-type px-4 py-1 rounded-full text-white font-semibold"
+                                                        data-type="{{ strtolower($item->pokemon->pokeType->firstType->name) }}">
+                                                        {{ ucfirst($item->pokemon->pokeType->firstType->name) }}
+                                                    </span>
+                                                @endif
+                                                @if ($item->pokemon->pokeType->secondType)
+                                                    <span class="pokemon-type px-4 py-1 rounded-full text-white font-semibold"
+                                                        data-type="{{ strtolower($item->pokemon->pokeType->secondType->name) }}">
+                                                        {{ ucfirst($item->pokemon->pokeType->secondType->name) }}
+                                                    </span>
+                                                @endif
+                                            </div>
+                                            <div class="flex items-center justify-center md:justify-start gap-2 mt-2">
+                                                <p class="text-sm font-bold text-red-600">Ability:</p>
+                                                <span class="bg-black text-white px-4 py-1 rounded-full text-sm font-semibold">
+                                                    {{ $item->ability->name }}
+                                                </span>
+                                            </div>
+                                        </div>
 
                                         <!-- Price -->
-                                        <span
-                                            class="text-lg font-bold text-green-700">${{ number_format($item->pokemon->price * $item->quantity, 2) }}</span>
+                                        <span class="text-lg font-bold text-green-700">
+                                            ${{ number_format($item->pokemon->price * $item->quantity, 2) }}
+                                        </span>
+
+                                        <!-- Hidden Input for Ability -->
+                                        <input type="hidden" name="ability_id[{{ $item->id }}]" value="{{ $item->ability->id }}">
                                     </li>
                         @endforeach
+
                     </ul>
                     <p class="text-2xl font-bold text-green-700 mt-6">Total:
-                        ${{ number_format($cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity), 2) }}
-                    </p>
+                        ${{ number_format($cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity), 2) }}</p>
                     <form action="{{ route('checkout.process') }}" method="POST" class="mt-8">
                         @csrf
+                        @foreach ($cartItems as $item)
+                            <input type="hidden" name="ability_id[{{ $item->id }}]" value="{{ $item->ability->id }}">
+                        @endforeach
                         <button type="submit"
                             class="bg-gradient-to-r from-green-600 to-blue-500 text-white px-8 py-3 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-green-700 hover:to-blue-600 transition-transform hover:scale-105 w-full">
                             Place Order
@@ -94,12 +126,6 @@
             @endif
         </div>
     </main>
-
-    <!-- Footer -->
-    <footer class="text-center p-5 bg-black text-white mt-10">
-        <p class="text-lg font-bold">Gotta Buy 'Em All! | <a href="https://pokeapi.co/" target="_blank"
-                class="text-yellow-400 hover:underline">PokéAPI</a></p>
-    </footer>
 </body>
 
 </html>

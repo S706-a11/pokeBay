@@ -9,6 +9,7 @@ use App\Models\Ability;
 use App\Models\Type;
 use App\Models\PokemonStat;
 use App\Models\SpecialPokemon;
+use Illuminate\Support\Facades\DB;
 
 
 class FetchPokemons extends Command
@@ -175,7 +176,7 @@ class FetchPokemons extends Command
 
         // Update or insert into `poke_type` table
         if ($firstTypeId) {
-            \DB::table('poke_type')->updateOrInsert(
+            DB::table('poke_type')->updateOrInsert(
                 ['pokemon_id' => $pokemon->id],
                 [
                     'first_type_id' => $firstTypeId,
@@ -183,6 +184,9 @@ class FetchPokemons extends Command
                 ]
             );
         }
+
+
+
 
         // Fetch and store stats
         $stats = [
@@ -226,7 +230,14 @@ class FetchPokemons extends Command
             $stats
         );
 
+        // Fetch and store abilities
+        foreach ($pokemonDetails['abilities'] as $abilityData) {
+            $abilityName = $abilityData['ability']['name'];
+            $ability = Ability::updateOrCreate(['name' => $abilityName]);
 
+            // Attach ability to Pokémon
+            $pokemon->abilities()->syncWithoutDetaching([$ability->id]);
+        }
 
         $this->info("Stored: " . $pokemonDetails['name']);
     }

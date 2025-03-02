@@ -47,4 +47,9 @@ class Pokemon extends Model
     {
         return $this->hasMany(CartItem::class);
     }
+
+    public function users()
+    {
+        return $this->hasMany(UserPokemon::class);
+    }
 }

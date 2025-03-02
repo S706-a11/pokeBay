@@ -14,4 +14,9 @@ class Ability extends Model
     {
         return $this->belongsToMany(Pokemon::class, 'poke_ability');
     }
+
+    public function userPokemons()
+    {
+        return $this->hasMany(UserPokemon::class);
+    }
 }
