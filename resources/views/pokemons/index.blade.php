@@ -84,11 +84,27 @@
             @foreach ($pokemons as $pokemon)
                         <div
                             class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg shadow-black flex flex-col justify-between h-full 
-                            transition-transform transform hover:scale-105 hover:shadow-xl duration-300">
+                            transition-transform transform hover:scale-105 hover:shadow-xl duration-300 cursor-pointer">
                             <div>
                                 <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">{{ ucfirst(string: $pokemon->name) }}
                                 </h2>
-                                <br>
+                                <ul class="flex flex-wrap justify-center gap-2">
+                                    @if ($pokemon->pokeType && $pokemon->pokeType->firstType)
+                                    <li class="pokemon-type text-white px-3 py-1 rounded-lg"
+                                    data-type="{{ strtolower($pokemon->pokeType->firstType->name) }}">
+                                    {{ ucfirst($pokemon->pokeType->firstType->name) }}
+                                    
+                                </li>
+                                @endif
+                                
+                                @if ($pokemon->pokeType && $pokemon->pokeType->secondType)
+                                <li class="pokemon-type text-white px-3 py-1 rounded-lg"
+                                data-type="{{ strtolower($pokemon->pokeType->secondType->name) }}">
+                                {{ ucfirst($pokemon->pokeType->secondType->name) }}
+                            </li>
+                            @endif
+                        </ul>
+                        <br>
                                 <div class="border-4 border-black shadow-md h-40 w-40 mx-auto flex items-center justify-center">
                                     @php
                                         $threeDModelUrl = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$pokemon->id}.gif";
@@ -103,22 +119,6 @@
                                 <p class="text-md"><strong>Weight:</strong> {{ $pokemon->weight }} kg</p>
 
                                 <!-- <p class="text-md font-bold">Types:</p> -->
-                                <ul class="flex flex-wrap justify-center gap-2">
-                                    @if ($pokemon->pokeType && $pokemon->pokeType->firstType)
-                                        <li class="pokemon-type text-white px-3 py-1 rounded-lg"
-                                            data-type="{{ strtolower($pokemon->pokeType->firstType->name) }}">
-                                            {{ ucfirst($pokemon->pokeType->firstType->name) }}
-                                            
-                                        </li>
-                                    @endif
-
-                                    @if ($pokemon->pokeType && $pokemon->pokeType->secondType)
-                                        <li class="pokemon-type text-white px-3 py-1 rounded-lg"
-                                            data-type="{{ strtolower($pokemon->pokeType->secondType->name) }}">
-                                            {{ ucfirst($pokemon->pokeType->secondType->name) }}
-                                        </li>
-                                    @endif
-                                </ul>
 
                                 <p class="text-md font-bold">Abilities:</p>
                                 <ul class="flex flex-wrap justify-center gap-2">
