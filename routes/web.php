@@ -6,6 +6,7 @@ use App\Http\Controllers\PokemonController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ReviewController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -44,6 +45,15 @@ Route::get('/checkout/success', [CheckoutController::class, 'success'])->name('c
 // User Routes
 Route::get('/my-pokemon', [UserController::class, 'myPokemon'])->name('user.pokemon');
 Route::delete('/my-pokemon/{id}', [UserController::class, 'deletePokemon'])->name('user.pokemon.delete');
+
+// User review Routes
+Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+Route::get('/reviews/{id}', [ReviewController::class, 'show'])->name('reviews.show');
+Route::put('/reviews/{id}', [ReviewController::class, 'update'])->name('reviews.update');
+Route::delete('/reviews/{id}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+
+
 
 
 require __DIR__ . '/auth.php';

@@ -2,67 +2,88 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use App\Models\Review;
 use App\Models\Pokemon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of reviews.
      */
     public function index()
     {
-        $search = $request->query('q');
-
+        $reviews = Review::with('user', 'pokemon')->get();
+        return response()->json($reviews);
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
+     * Store a newly created review.
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'pokemon_id' => 'required|exists:pokemons,id',
+            'content' => 'required|string',
+            'rating' => 'required|integer|min:1|max:10',
+        ]);
+
+        $review = Review::create([
+            'user_id' => Auth::id(),  // Get logged-in user
+            'pokemon_id' => $request->pokemon_id,
+            'content' => $request->content,
+            'rating' => $request->rating,
+        ]);
+
+        return response()->json($review, 201);
     }
 
     /**
-     * Display the specified resource.
+     * Display the specified review.
      */
-    public function show(string $id)
+    public function show($id)
     {
-        //
+        $review = Review::with('user', 'pokemon')->findOrFail($id);
+        return response()->json($review);
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Update the specified review.
      */
-    public function edit(string $id)
+    public function update(Request $request, $id)
     {
-        //
+        $review = Review::findOrFail($id);
+
+        // Ensure only the owner can edit
+        if ($review->user_id !== Auth::id()) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        $request->validate([
+            'content' => 'sometimes|string',
+            'rating' => 'sometimes|integer|min:1|max:10',
+        ]);
+
+        $review->update($request->only(['content', 'rating']));
+
+        return response()->json($review);
     }
 
     /**
-     * Update the specified resource in storage.
+     * Remove the specified review.
      */
-    public function update(Request $request, string $id)
+    public function destroy($id)
     {
-        //
-    }
+        $review = Review::findOrFail($id);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        // Ensure only the owner can delete
+        if ($review->user_id !== Auth::id()) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        $review->delete();
+
+        return response()->json(['message' => 'Review deleted successfully']);
     }
 }
