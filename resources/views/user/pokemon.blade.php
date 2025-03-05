@@ -71,7 +71,7 @@
                                         </h3>
 
                                         <!-- Pokémon Types -->
-                                        <div class="flex flex-wrap justify-center md:justify-start gap-2 mb-4">
+                                        <div class="flex flex-wrap justify-center md:justify-start gap-2 mb-4 ">
                                             <p class="text-lg font-bold text-red-600">Type:</p>
                                             @if ($pokemon->pokemon->pokeType->firstType)
                                                 <span class="pokemon-type px-4 py-2 rounded-full text-white font-bold text-sm"
