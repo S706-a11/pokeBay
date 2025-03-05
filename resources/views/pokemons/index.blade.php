@@ -86,8 +86,8 @@
                             class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg shadow-black flex flex-col justify-between h-full 
                             transition-transform transform hover:scale-105 hover:shadow-xl duration-300 cursor-pointer">
                             <div>
-                                <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">{{ ucfirst(string: $pokemon->name) }}
-                                </h2>
+                                <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">{{ ucfirst(string: $pokemon->name) }}</h2>
+                                
                                 <ul class="flex flex-wrap justify-center gap-2">
                                     @if ($pokemon->pokeType && $pokemon->pokeType->firstType)
                                     <li class="pokemon-type text-white px-3 py-1 rounded-lg"
