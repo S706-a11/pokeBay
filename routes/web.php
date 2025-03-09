@@ -9,8 +9,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReviewController;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    return view('home');
+})->name('home');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -40,7 +40,10 @@ Route::post('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->nam
 // Checkout Routes
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
 Route::post('/checkout/process', [CheckoutController::class, 'processCheckout'])->name('checkout.process');
-Route::get('/checkout/success', [CheckoutController::class, 'success'])->name('checkout.success');
+Route::get('/order/{orderId}/receipt', [CheckoutController::class, 'success'])
+    ->name('checkout.success');
+
+
 
 // User Routes
 Route::get('/my-pokemon', [UserController::class, 'myPokemon'])->name('user.pokemon');

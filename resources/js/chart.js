@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", async function () {
-    console.log("Pokemon ID:", window.pokemonId); // Debugging line
+    console.log("Pokemon ID:", window.pokemonId);
 
-    const pokemonId = window.pokemonId || null; // Ensure the Pokémon ID is set globally
+    const pokemonId = window.pokemonId || null;
 
     if (!pokemonId) {
         console.error("Pokemon ID not found!");
@@ -9,24 +9,21 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     try {
-        // Fetch stats from the API
         const response = await fetch(`/stats-pokemons/${pokemonId}`);
         const data = await response.json();
 
-        // Calculate total stats
         const totalStats =
             data.hp + data.attack + data.defense + data.special_attack + data.special_defense + data.speed;
         document.getElementById("totalStats").innerText = `Total Stats: ${totalStats}`;
 
-        // Get chart context
         const ctx = document.getElementById("statsChart").getContext("2d");
 
-        // Create a gradient for background color
-        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
-        gradient.addColorStop(0, "rgba(255, 99, 132, 0.4)"); // Red
-        gradient.addColorStop(1, "rgba(54, 162, 235, 0.4)"); // Blue
+        // Define gradient background
+        let gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, "rgba(255, 215, 0, 0.6)"); // Gold
+        gradient.addColorStop(1, "rgba(54, 162, 235, 0.5)"); // Blue
 
-        // Radar chart with improved design
+        // Chart creation
         new Chart(ctx, {
             type: "radar",
             data: {
@@ -50,13 +47,13 @@ document.addEventListener("DOMContentLoaded", async function () {
                             data.speed,
                         ],
                         backgroundColor: gradient,
-                        borderColor: "rgba(255, 205, 86, 1)", // Gold border
+                        borderColor: "rgba(255, 215, 0, 0.9)", // Gold border
                         borderWidth: 3,
-                        pointBackgroundColor: "rgba(255, 159, 64, 1)", // Orange
+                        pointBackgroundColor: "#ffcc00", // Bright yellow
                         pointBorderColor: "#fff",
-                        pointRadius: 6,
-                        pointHoverRadius: 10,
-                        pointHoverBackgroundColor: "rgba(0, 255, 127, 1)", // Neon green
+                        pointRadius: 7,
+                        pointHoverRadius: 12,
+                        pointHoverBackgroundColor: "#ff5733", // Fiery orange
                     },
                 ],
             },
@@ -64,16 +61,16 @@ document.addEventListener("DOMContentLoaded", async function () {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: {
-                    duration: 1500,
-                    easing: "easeInOutQuad",
+                    duration: 1800,
+                    easing: "easeOutExpo",
                 },
                 plugins: {
                     legend: {
                         position: "top",
                         labels: {
-                            color: "black",
+                            color: "#f8fafc", // White text
                             font: {
-                                size: 18,
+                                size: 16,
                                 weight: "bold",
                                 family: "Arial",
                             },
@@ -82,13 +79,13 @@ document.addEventListener("DOMContentLoaded", async function () {
                 },
                 scales: {
                     r: {
-                        angleLines: { display: true, color: "rgba(0, 0, 0, 0.2)" },
-                        grid: { display: true, color: "rgba(0, 0, 0, 0.1)" },
+                        angleLines: { display: true, color: "rgba(255, 255, 255, 0.2)" },
+                        grid: { display: true, color: "rgba(255, 255, 255, 0.1)" },
                         ticks: {
-                            display: false, // Hide numbers
+                            display: false, // Hide axis numbers
                         },
                         pointLabels: {
-                            color: "black",
+                            color: "white",
                             font: {
                                 size: 16,
                                 weight: "bold",

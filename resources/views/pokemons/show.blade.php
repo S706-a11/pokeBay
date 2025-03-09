@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
 </head>
 
-<body class="bg-gradient-to-r from-yellow-300 to-orange-500 font-comic text-black">
+<body class="bg-gray-900 text-white font-sans">
 
     <!-- Notification Section -->
     @if (session('success'))
@@ -27,50 +27,75 @@
         </div>
     @endif
 
-
     <!-- Header -->
-    <div class="bg-gradient-to-r from-red-700 to-yellow-500 p-5 text-center border-b-4 border-black shadow-lg">
+    <nav class="bg-gray-800 p-4 shadow-lg">
         <div class="container mx-auto flex justify-between items-center">
-            <a href="{{ route('pokemons.index', ['q' => $search]) }}"
-                class="bg-gradient-to-r from-yellow-500 to-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-600 hover:to-red-700 transition-transform transform hover:scale-110">
-                Back to Pokémon List
+            <!-- Title -->
+            <a href="{{ route('home') }}"
+                class="text-2xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
+                PokéBay
             </a>
-            <h1 class="text-5xl text-white font-bold drop-shadow-lg">PokéBay</h1>
-            <div class="flex items-center gap-4">
 
+            <!-- Navigation Links -->
+            <div class="space-x-6">
+                <a href="{{ route('pokemons.index') }}"
+                    class="text-lg hover:text-yellow-400 transition-colors">Pokémons</a>
+                <a href="{{ route('cart.index') }}" class="text-lg hover:text-yellow-400 transition-colors">Cart</a>
+                <a href="{{ route('reviews.index') }}"
+                    class="text-lg hover:text-yellow-400 transition-colors">Reviews</a>
                 @auth
-                            <a href="{{ route('cart.index') }}"
-                                class="bg-gradient-to-r from-green-600 to-blue-500 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-green-700 hover:to-blue-600 transition-transform transform hover:scale-110 relative">
-                                <i class="fas fa-shopping-cart"></i>
-                                @auth
-                                                @php
-                                                    $cart = \App\Models\Cart::where('user_id', auth()->id())->first();
-                                                    $cartCount = $cart ? $cart->cartItems()->sum('quantity') : 0;
-                                                @endphp
-
-                                                @if ($cartCount > 0)
-                                                    <span class="absolute -top-2 -right-2 bg-red-600 text-white text-xs px-2 py-1 rounded-full">
-                                                        {{ $cartCount }}
-                                                    </span>
-                                                @endif
-                                @endauth
-
-                            </a>
+                    <a href="{{ route('user.pokemon') }}" class="text-lg hover:text-yellow-400 transition-colors">My
+                        Pokémon</a>
                 @endauth
-                @guest
-                    <a href="{{ route('login') }}"
-                        class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-blue-700 hover:to-purple-600 transition-transform transform hover:scale-110">
-                        Login
-                    </a>
-                @endguest
+            </div>
+
+            <!-- User Section -->
+            <div class="flex items-center space-x-4">
+                @auth
+                                <!-- Cart Button -->
+                                <div class="relative">
+                                    <a href="{{ route('cart.index') }}" class="text-lg hover:text-yellow-400 transition-colors">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </a>
+                                    @php
+                                        $cart = \App\Models\Cart::where('user_id', auth()->id())->first();
+                                        $cartCount = $cart ? $cart->cartItems()->sum('quantity') : 0;
+                                    @endphp
+                                    @if ($cartCount > 0)
+                                        <span
+                                            class="absolute top-0 right-0 -mt-2 -mr-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">
+                                            {{ $cartCount }}
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <!-- Profile Dropdown -->
+                                <div class="relative">
+                                    <button class="text-lg hover:text-yellow-400 transition-colors focus:outline-none">
+                                        <i class="fas fa-user"></i>
+                                    </button>
+                                    <div class="absolute right-0 mt-2 w-48 bg-gray-700 rounded-lg shadow-lg py-2 hidden">
+                                        <a href="{{ route('profile.edit') }}"
+                                            class="block px-4 py-2 text-sm hover:bg-gray-600">Profile</a>
+                                        <a href="{{ route('dashboard') }}"
+                                            class="block px-4 py-2 text-sm hover:bg-gray-600">Dashboard</a>
+                                        <form method="POST" action="{{ route('logout') }}"
+                                            class="block px-4 py-2 text-sm hover:bg-gray-600">
+                                            @csrf
+                                            <button type="submit">Logout</button>
+                                        </form>
+                                    </div>
+                                </div>
+                @else
+                    <a href="{{ route('login') }}" class="text-lg hover:text-yellow-400 transition-colors">Login</a>
+                    <a href="{{ route('register') }}" class="text-lg hover:text-yellow-400 transition-colors">Register</a>
+                @endauth
             </div>
         </div>
-    </div>
+    </nav>
 
     <!-- Main Content -->
-    <div class="container mx-auto p-6 min-h-screen bg-cover bg-center bg-no-repeat border-4 border-black rounded-lg mt-3"
-        style="background-image: url('{{ asset('img/showBackground.jpg') }}');">
-
+    <div class="container mx-auto p-6 min-h-screen">
         <div class="rounded-lg p-8 text-center">
             <!-- Navigation Buttons -->
             <div class="flex justify-between mb-8">
@@ -100,9 +125,8 @@
             </div>
 
             <!-- Pokémon Details Section -->
-            <div class="flex  md:flex-row items-center gap-6">
-
-
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                <!-- Stats Chart -->
                 <div class="w-full md:w-1/2 p-6 flex flex-col items-center animate-bounce-in">
                     <div class="w-full h-96 flex justify-center fade-in-scale">
                         <canvas id="statsChart"></canvas>
@@ -130,17 +154,19 @@
 
                     <!-- Height and Weight -->
                     <div class="mt-6 text-center">
-                        <p><strong class="text-2xl font-bold text-red-500 drop-shadow-md">Height:</strong>
-                            <span class="text-xl font-bold text-red-900 drop-shadow-md">{{ $pokemon->height }} m</span>
+                        <p><strong class="text-2xl font-bold text-yellow-400 drop-shadow-md">Height:</strong>
+                            <span class="text-xl font-bold text-yellow-500 drop-shadow-md">{{ $pokemon->height }}
+                                m</span>
                         </p>
-                        <p><strong class="text-2xl font-bold text-red-500 drop-shadow-md mt-2">Weight:</strong>
-                            <span class="text-xl font-bold text-red-900 drop-shadow-md">{{ $pokemon->weight }} kg</span>
+                        <p><strong class="text-2xl font-bold text-yellow-400 drop-shadow-md mt-2">Weight:</strong>
+                            <span class="text-xl font-bold text-yellow-500 drop-shadow-md">{{ $pokemon->weight }}
+                                kg</span>
                         </p>
                     </div>
 
                     <!-- Types -->
                     <div class="mt-6 text-center">
-                        <p class="text-2xl font-bold text-red-600 drop-shadow-md">Types:</p>
+                        <p class="text-2xl font-bold text-yellow-400 drop-shadow-md">Types:</p>
                         <ul class="flex flex-wrap justify-center gap-2 mt-2">
                             @if ($pokemon->pokeType->firstType)
                                 <li class="pokemon-type text-white px-4 py-2 rounded-full text-lg transform transition-transform hover:scale-110 animate-fade-in"
@@ -159,27 +185,22 @@
 
                     <!-- Abilities -->
                     <div class="mt-6 text-center">
-                        <p class="text-2xl font-bold text-red-600 drop-shadow-md">Abilities:</p>
+                        <p class="text-2xl font-bold text-yellow-400 drop-shadow-md">Abilities:</p>
                         <ul class="flex flex-wrap justify-center gap-2 mt-2">
                             @foreach ($pokemon->abilities as $ability)
-                                <li class="bg-black text-white px-4 py-2 rounded-full text-lg">
+                                <li class="bg-gray-700 text-white px-4 py-2 rounded-full text-lg">
                                     {{ ucfirst($ability->name) }}
                                 </li>
                             @endforeach
                         </ul>
                     </div>
-
-
                 </div>
-
             </div>
-
-
 
             <!-- Price, Stock, and Add to Cart Button -->
             <div class="mt-6 flex flex-col items-center gap-4">
                 <div class="flex items-center gap-4">
-                    <p class="text-2xl font-bold text-green-700">$ {{ number_format($pokemon->price, 2) }}</p>
+                    <p class="text-2xl font-bold text-yellow-400">$ {{ number_format($pokemon->price, 2) }}</p>
                 </div>
 
                 @auth
@@ -187,10 +208,10 @@
                         @csrf
                         <!-- Ability Selection Dropdown -->
                         <div class="mt-4">
-                            <label for="ability" class="text-lg font-bold text-red-600 drop-shadow-md">Select
+                            <label for="ability" class="text-lg font-bold text-yellow-400 drop-shadow-md">Select
                                 Ability:</label>
                             <select name="ability_id" id="ability"
-                                class="mt-2 bg-white border-2 border-black rounded-lg px-4 py-2 text-lg font-bold shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                                class="mt-2 bg-gray-700 text-white border-2 border-gray-600 rounded-lg px-4 py-2 text-lg font-bold shadow-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
                                 @foreach ($pokemon->abilities as $ability)
                                     <option value="{{ $ability->id }}">{{ ucfirst($ability->name) }}</option>
                                 @endforeach
@@ -200,8 +221,8 @@
                         <!-- Add to Cart Button -->
                         <div class="mt-6">
                             <button type="submit"
-                                class="bg-gradient-to-r from-red-600 to-yellow-500 text-white px-6 py-2 md:px-8 md:py-3 text-base md:text-lg font-bold border-4 border-black rounded-lg shadow-lg 
-                                            hover:from-red-700 hover:to-yellow-600 transition-all transform hover:scale-105 hover:shadow-xl animate-pulse">
+                                class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-6 py-2 md:px-8 md:py-3 text-base md:text-lg font-bold border-4 border-black rounded-lg shadow-lg 
+                                                                            hover:from-yellow-500 hover:to-yellow-700 transition-all transform hover:scale-105 hover:shadow-xl animate-pulse">
                                 Add to Cart
                             </button>
                         </div>
@@ -209,7 +230,7 @@
                 @else
                     <a href="{{ route('login') }}"
                         class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-6 py-2 md:px-8 md:py-3 text-base md:text-lg font-bold border-4 border-black rounded-lg shadow-lg 
-                                    hover:from-blue-700 hover:to-purple-600 transition-all transform hover:scale-105 hover:shadow-xl animate-wiggle">
+                                                                    hover:from-blue-700 hover:to-purple-600 transition-all transform hover:scale-105 hover:shadow-xl animate-wiggle">
                         Login to Add to Cart
                     </a>
                 @endauth
@@ -220,28 +241,13 @@
                     {{ $pokemon->quantity_available > 0 ? $pokemon->quantity_available . ' in Stock' : 'Out of Stock' }}
                 </p>
             </div>
-
-
         </div>
     </div>
 
     <!-- Footer -->
-    <div class="flex flex-col items-center justify-center p-5 bg-black text-white mt-10 relative">
-        @auth
-            <div class="absolute left-5 bottom-5">
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        class="bg-yellow-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-yellow-800 transition-transform transform hover:scale-105">
-                        Logout
-                    </button>
-                </form>
-            </div>
-        @endauth
-
+    <div class="flex flex-col items-center justify-center p-5 bg-gray-800 text-white mt-10 relative">
         <p class="text-center text-lg font-bold">Gotta Buy 'Em All! | <a href="https://pokeapi.co/" target="_blank"
                 class="text-yellow-400 hover:underline">PokéAPI</a></p>
-
     </div>
 
 </body>
