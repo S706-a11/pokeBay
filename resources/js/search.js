@@ -66,7 +66,7 @@ function createPokemonCard(pokemon, index) {
     };
 
     const abilitiesHTML = pokemon.abilities
-        .map((ability) => `<li class="bg-black text-white px-3 py-1 rounded-lg">${capitalize(ability.name)}</li>`)
+        .map((ability) => `<li class="bg-black text-white px-2 py-1 rounded-lg">${capitalize(ability.name)}</li>`)
         .join("");
 
     const firstTypeName = pokemon.poke_type?.first_type?.name.toLowerCase() || "";
@@ -86,28 +86,26 @@ function createPokemonCard(pokemon, index) {
 
     card.innerHTML = `
         <div>
-            ${pokemonImage.outerHTML}
             <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">${capitalize(pokemon.name)}</h2>
-            <p class="text-lg"><strong>Height:</strong> ${pokemon.height} m</p>
-            <p class="text-lg"><strong>Weight:</strong> ${pokemon.weight} kg</p>
-            <p class="text-lg font-bold">Types:</p>
-            <ul class="flex flex-wrap justify-center gap-2">
+            <ul class="flex flex-wrap justify-center gap-2 py-2">
                 ${firstType} ${secondType}
             </ul>
-            <p class="text-lg font-bold">Abilities:</p>
+            <div class = "bg-white p-8 rounded-lg shadow-2xl border-4 border-black max-w-4xl mx-auto">${pokemonImage.outerHTML}</div>
+            <br>
+            <p class="text-md"><strong>Height:</strong> ${pokemon.height} m</p>
+            <p class="text-md"><strong>Weight:</strong> ${pokemon.weight} kg</p>
+            <p class="text-md font-bold">Abilities:</p>
             <ul class="flex flex-wrap justify-center gap-2">
                 ${abilitiesHTML}
             </ul>
         </div>
         <p class="text-xl font-bold text-green-700 mt-3">$${parseFloat(pokemon.price).toFixed(2)}</p>
-        <p class="text-lg font-bold ${pokemon.quantity_available > 0 ? "text-blue-600" : "text-red-600"}">
-            Stock: ${pokemon.quantity_available > 0 ? pokemon.quantity_available : "Out of Stock"}
-        </p>
-        <a href="/pokemon/${pokemon.id}" class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105 mt-4">
-            Buy Now
+        <a href="/pokemon/${pokemon.id}" class="text-lg font-bold ${pokemon.quantity_available > 0 ? "bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105 mt-4" : "text-red-600"}">
+             ${pokemon.quantity_available > 0 ? "Buy Now" : "(Out of Stock)"}
         </a>
+        
     `;
-
+    
     // Add animation delay for staggered effect
     setTimeout(() => {
         card.style.opacity = "1";

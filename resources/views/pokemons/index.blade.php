@@ -46,7 +46,7 @@
                         </div>
 
                         <a href="{{ route('user.pokemon') }}"
-                            class="bg-blue-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-blue-800 transition-transform transform hover:scale-105">
+                            class=" bg-blue-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-blue-800 transition-transform transform hover:scale-105">
                             <i class="fas fa-box"></i> My Pokémon
                         </a>
 
@@ -84,41 +84,40 @@
             @foreach ($pokemons as $pokemon)
                         <div
                             class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg shadow-black flex flex-col justify-between h-full 
-                                                                                                                                                         transition-transform transform hover:scale-105 hover:shadow-xl duration-300">
-
+                            transition-transform transform hover:scale-105 hover:shadow-xl duration-300 cursor-pointer">
                             <div>
-                                @php
-                                    $threeDModelUrl = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$pokemon->id}.gif";
-                                    $imageUrl = $pokemon->image;
-                                @endphp <img src="{{ $threeDModelUrl }}" alt="{{ $pokemon->name }}"
-                                    class=" p-2 rounded-md mx-auto animate-floating"
-                                    onerror="this.onerror=null; this.src='{{ $imageUrl }}';" loading="lazy">
-
-
-                                <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">{{ ucfirst($pokemon->name) }}</h2>
-                                <p class="text-lg"><strong>Height:</strong> {{ $pokemon->height }} m</p>
-                                <p class="text-lg"><strong>Weight:</strong> {{ $pokemon->weight }} kg</p>
-
-                                <p class="text-lg font-bold">Types:</p>
-                                <ul class="flex flex-wrap justify-center gap-2">
+                                <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">{{ ucfirst(string: $pokemon->name) }}</h2>
+                                
+                                <ul class="flex flex-wrap justify-center gap-2 mt-2 mb-4">
                                     @if ($pokemon->pokeType && $pokemon->pokeType->firstType)
-                                        <li class="pokemon-type text-white px-3 py-1 rounded-lg"
-                                            data-type="{{ strtolower($pokemon->pokeType->firstType->name) }}">
-                                            {{ ucfirst($pokemon->pokeType->firstType->name) }}
-                                        </li>
-                                    @endif
+                                    <li class="pokemon-type text-white px-3 py-1 rounded-lg"
+                                    data-type="{{ strtolower($pokemon->pokeType->firstType->name) }}">
+                                    {{ ucfirst($pokemon->pokeType->firstType->name) }}                                    
+                                </li>
+                                @endif
+                                
+                                @if ($pokemon->pokeType && $pokemon->pokeType->secondType)
+                                <li class="pokemon-type text-white px-3 py-1 rounded-lg"
+                                data-type="{{ strtolower($pokemon->pokeType->secondType->name) }}">
+                                {{ ucfirst($pokemon->pokeType->secondType->name) }}
+                            </li>
+                            @endif
+                        </ul>
+                        
+                                <div class="border-4 border-black shadow-md h-40 w-40 mx-auto flex items-center justify-center">
+                                    @php
+                                        $threeDModelUrl = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$pokemon->id}.gif";
+                                        $imageUrl = $pokemon->image;
+                                    @endphp
+                                    <img src="{{ $threeDModelUrl }}" alt="{{ $pokemon->name }}"
+                                        class="p-2 rounded-md animate-floating max-h-full max-w-full"
+                                        onerror="this.onerror=null; this.src='{{ $imageUrl }}';" loading="lazy">
+                                </div>
+                                <p class="text-md mt-4"><strong>Height:</strong> {{ $pokemon->height }} m</p>
+                                <p class="text-md"><strong>Weight:</strong> {{ $pokemon->weight }} kg</p>
 
-                                    @if ($pokemon->pokeType && $pokemon->pokeType->secondType)
-                                        <li class="pokemon-type text-white px-3 py-1 rounded-lg"
-                                            data-type="{{ strtolower($pokemon->pokeType->secondType->name) }}">
-                                            {{ ucfirst($pokemon->pokeType->secondType->name) }}
-                                        </li>
-                                    @endif
-                                </ul>
-
-
-
-                                <p class="text-lg font-bold">Abilities:</p>
+                                <!-- <p class="text-md font-bold">Types:</p> -->
+                                <p class="text-md font-bold">Abilities:</p>
                                 <ul class="flex flex-wrap justify-center gap-2">
                                     @foreach ($pokemon->abilities as $ability)
                                         <li class="bg-black text-white px-3 py-1 rounded-lg">{{ ucfirst($ability->name) }}</li>
@@ -126,18 +125,26 @@
                                 </ul>
                             </div>
                             <p class="text-xl font-bold text-green-700 mt-3">$ {{ number_format($pokemon->price, 2) }}</p>
-                            <p class="text-lg font-bold {{ $pokemon->quantity_available > 0 ? 'text-blue-600' : 'text-red-600' }}">
+                            @if ($pokemon->quantity_available > 0)
+                                <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
+                                class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
+                                transition-transform transform hover:scale-105 active:scale-95 duration-200">
+                                Buy Now
+                            </a>
+                            @else
+                                <p class="text-lg font-bold text-red-600">Out of Stock</p>
+                            
+                            @endif
+                            <!-- <p class="text-lg font-bold {{ $pokemon->quantity_available > 0 ? 'text-blue-600' : 'text-red-600' }}">
                                 Stock:
                                 {{ $pokemon->quantity_available > 0 ? $pokemon->quantity_available . ' left' : 'Out of Stock' }}
                             </p>
 
                             <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
                                 class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
-                                                                                                                                    transition-transform transform hover:scale-105 active:scale-95 duration-200">
+                                                                                                                                                transition-transform transform hover:scale-105 active:scale-95 duration-200">
                                 Buy Now
-                            </a>
-
-
+                            </a> -->
                         </div>
             @endforeach
         </div>
