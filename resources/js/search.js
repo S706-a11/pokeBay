@@ -19,9 +19,14 @@ const typeColors = {
     fairy: "bg-pink-300",
 };
 
+// Add event listener for search input
 document.getElementById("searchInput").addEventListener("input", async function () {
     const searchQuery = this.value.trim().toLowerCase();
-    if (searchQuery.length < 1) return; // Avoid empty requests
+    if (searchQuery.length < 1) {
+        // If the search query is empty, reset the grid or show all Pokémon
+        await fetchAndDisplayPokemon();
+        return;
+    }
 
     try {
         const response = await fetch(`/search-pokemons?q=${searchQuery}`);
@@ -45,12 +50,37 @@ document.getElementById("searchInput").addEventListener("input", async function 
 });
 
 /**
+ * Fetches and displays all Pokémon (used when the search query is empty).
+ */
+async function fetchAndDisplayPokemon() {
+    try {
+        const response = await fetch("/pokemons"); // Replace with your endpoint to fetch all Pokémon
+        const data = await response.json();
+        console.log("Fetched all Pokémon:", data.data);
+
+        const pokemonGrid = document.querySelector(".grid");
+        pokemonGrid.innerHTML = ""; // Clear current grid
+
+        const fragment = document.createDocumentFragment(); // Use fragment for better performance
+
+        data.data.forEach((pokemon, index) => {
+            const card = createPokemonCard(pokemon, index);
+            fragment.appendChild(card);
+        });
+
+        pokemonGrid.appendChild(fragment); // Append all cards at once (reduces reflow)
+    } catch (error) {
+        console.error("Error fetching all Pokémon:", error);
+    }
+}
+
+/**
  * Creates a Pokémon card element with 3D model support and animations.
  */
 function createPokemonCard(pokemon, index) {
     const card = document.createElement("div");
     card.className =
-        "pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg shadow-black flex flex-col justify-between h-full transition-transform transform hover:scale-105 hover:shadow-xl duration-300 opacity-0 translate-y-5";
+        "pokemon-card bg-gray-800 rounded-lg p-4 shadow-lg hover:shadow-xl transition-shadow opacity-0 translate-y-5";
 
     // Construct the Pokémon image (prioritize 3D model)
     const threeDModelUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${pokemon.id}.gif`;
@@ -59,16 +89,13 @@ function createPokemonCard(pokemon, index) {
     const pokemonImage = document.createElement("img");
     pokemonImage.src = threeDModelUrl;
     pokemonImage.alt = pokemon.name;
-    pokemonImage.className = " p-2 rounded-zmd mx-auto animate-floating";
+    pokemonImage.className = "mx-auto h-24 w-24 animate-floating";
     pokemonImage.onerror = function () {
         this.onerror = null; // Prevent infinite loop
         this.src = defaultImageUrl;
     };
 
-    const abilitiesHTML = pokemon.abilities
-        .map((ability) => `<li class="bg-black text-white px-2 py-1 rounded-lg">${capitalize(ability.name)}</li>`)
-        .join("");
-
+    // Construct Pokémon types
     const firstTypeName = pokemon.poke_type?.first_type?.name.toLowerCase() || "";
     const secondTypeName = pokemon.poke_type?.second_type?.name.toLowerCase() || "";
 
@@ -84,28 +111,34 @@ function createPokemonCard(pokemon, index) {
         </li>`
         : "";
 
+    // Construct Pokémon abilities
+    const abilitiesHTML = pokemon.abilities
+        .map((ability) => `<li class="bg-gray-700 text-white px-2 py-1 rounded-lg text-sm">${capitalize(ability.name)}</li>`)
+        .join("");
+
+    // Construct the card's inner HTML
     card.innerHTML = `
-        <div>
-            <h2 class="text-2xl text-red-600 font-bold drop-shadow-md">${capitalize(pokemon.name)}</h2>
-            <ul class="flex flex-wrap justify-center gap-2 py-2">
+        <div class="text-center">
+            <h3 class="text-xl font-bold text-yellow-400 mb-2">${capitalize(pokemon.name)}</h3>
+            <ul class="flex flex-wrap justify-center gap-2 mt-2 mb-4">
                 ${firstType} ${secondType}
             </ul>
-            <div class = "bg-white p-8 rounded-lg shadow-2xl border-4 border-black max-w-4xl mx-auto">${pokemonImage.outerHTML}</div>
-            <br>
-            <p class="text-md"><strong>Height:</strong> ${pokemon.height} m</p>
+            <div class="border-2 border-gray-700 rounded-lg p-2">
+                ${pokemonImage.outerHTML}
+            </div>
+            <p class="text-md mt-2"><strong>Height:</strong> ${pokemon.height} m</p>
             <p class="text-md"><strong>Weight:</strong> ${pokemon.weight} kg</p>
-            <p class="text-md font-bold">Abilities:</p>
-            <ul class="flex flex-wrap justify-center gap-2">
+            <p class="text-md font-bold mt-2">Abilities:</p>
+            <ul class="flex flex-wrap justify-center gap-2 mt-1">
                 ${abilitiesHTML}
             </ul>
+            <p class="text-xl font-bold text-yellow-400 mt-3">$${parseFloat(pokemon.price).toFixed(2)}</p>
+            <a href="/pokemon/${pokemon.id}" class="bg-yellow-400 text-gray-900 px-4 py-2 text-lg font-bold rounded-lg hover:bg-yellow-500 transition-colors block mt-2">
+                ${pokemon.quantity_available > 0 ? "Buy Now" : "Out of Stock"}
+            </a>
         </div>
-        <p class="text-xl font-bold text-green-700 mt-3">$${parseFloat(pokemon.price).toFixed(2)}</p>
-        <a href="/pokemon/${pokemon.id}" class="text-lg font-bold ${pokemon.quantity_available > 0 ? "bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105 mt-4" : "text-red-600"}">
-             ${pokemon.quantity_available > 0 ? "Buy Now" : "(Out of Stock)"}
-        </a>
-        
     `;
-    
+
     // Add animation delay for staggered effect
     setTimeout(() => {
         card.style.opacity = "1";
@@ -121,3 +154,6 @@ function createPokemonCard(pokemon, index) {
 function capitalize(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
 }
+
+// Fetch and display all Pokémon on page load
+document.addEventListener("DOMContentLoaded", fetchAndDisplayPokemon);

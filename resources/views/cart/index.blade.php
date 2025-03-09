@@ -10,25 +10,26 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
 </head>
 
-<body class="bg-yellow-400 font-comic text-black">
+<body class="bg-gray-900 text-white font-sans">
+
     <!-- Header -->
-    <div class="bg-gradient-to-r from-red-600 to-yellow-400 p-5 text-center border-b-4 border-black">
+    <nav class="bg-gray-800 p-4 shadow-lg">
         <div class="container mx-auto flex justify-between items-center">
             <!-- Back to Pokémon List Button -->
             <a href="{{ route('pokemons.index') }}"
-                class="bg-yellow-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-yellow-800 transition-transform transform hover:scale-105">
+                class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-500 hover:to-yellow-700 transition-transform transform hover:scale-105">
                 <i class="fas fa-arrow-left"></i> Back to Pokémon List
             </a>
 
             <!-- Page Title -->
-            <h1 class="text-4xl text-white font-bold drop-shadow-md">Your Cart</h1>
+            <h1 class="text-4xl text-yellow-400 font-bold drop-shadow-md">Your Cart</h1>
 
             <!-- Right Side Buttons -->
             <div class="flex items-center gap-4">
                 <!-- My Pokémon Button -->
                 @auth
                     <a href="{{ route('user.pokemon') }}"
-                        class="bg-blue-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-blue-800 transition-transform transform hover:scale-105">
+                        class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-blue-700 hover:to-purple-600 transition-transform transform hover:scale-105">
                         <i class="fas fa-box"></i> My Pokémon
                     </a>
                 @endauth
@@ -38,136 +39,100 @@
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit"
-                            class="bg-yellow-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-yellow-800 transition-transform transform hover:scale-105">
+                            class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-500 hover:to-yellow-700 transition-transform transform hover:scale-105">
                             Logout
                         </button>
                     </form>
                 @else
                     <a href="{{ route('login') }}"
-                        class="bg-yellow-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-yellow-800 transition-transform transform hover:scale-105">
+                        class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-500 hover:to-yellow-700 transition-transform transform hover:scale-105">
                         Login
                     </a>
                 @endauth
             </div>
         </div>
-    </div>
-
+    </nav>
 
     <!-- Cart Items -->
     <div class="container mx-auto p-6">
         @if ($cartItems->count() > 0)
-            <div class="bg-white p-8 rounded-lg shadow-lg border-4 border-black max-w-3xl mx-auto">
-                <h2 class="text-3xl font-bold text-red-600 mb-6 text-center">Your Pokémon</h2>
-                <ul class="space-y-4">
-                    @foreach ($cartItems as $item)
-                                @php
-                                    $threeDModelUrl = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{$item->pokemon->id}.gif";
-                                    $imageUrl = $item->pokemon->image;
-                                    $pokemonPrice = $item->pokemon->price;
-                                    $subtotal = $pokemonPrice * $item->quantity;
-                                @endphp
-                                <li
-                                    class="flex flex-col md:flex-row items-center bg-gray-100 p-5 rounded-lg shadow-md border-2 border-black gap-6">
-                                    <!-- Pokémon Image -->
-                                    <img src="{{ $threeDModelUrl }}" alt="{{ $item->pokemon->name }}"
-                                        class="w-24 h-24 object-cover rounded-lg p-1 border border-black"
-                                        onerror="this.onerror=null; this.src='{{ $imageUrl }}';" loading="lazy">
-
-                                    <!-- Pokémon Info -->
-                                    <div class="flex-1 space-y-2 text-center md:text-left">
-                                        <h3 class="text-xl font-bold">
-                                            {{ ucfirst($item->pokemon->name) }}
-                                            <span
-                                                class="text-lg text-green-700 font-semibold">(${{ number_format($pokemonPrice, 2) }})</span>
-                                        </h3>
-
-                                        <!-- Pokémon Types -->
-                                        <div class="flex flex-wrap justify-center md:justify-start gap-2">
-                                            <p class="text-lg font-bold text-red-600">Types:</p>
-                                            @if ($item->pokemon->pokeType->firstType)
-                                                <span class="pokemon-type px-4 py-1 rounded-full text-white font-semibold"
-                                                    data-type="{{ strtolower($item->pokemon->pokeType->firstType->name) }}">
-                                                    {{ ucfirst($item->pokemon->pokeType->firstType->name) }}
-                                                </span>
-                                            @endif
-                                            @if ($item->pokemon->pokeType->secondType)
-                                                <span class="pokemon-type px-4 py-1 rounded-full text-white font-semibold"
-                                                    data-type="{{ strtolower($item->pokemon->pokeType->secondType->name) }}">
-                                                    {{ ucfirst($item->pokemon->pokeType->secondType->name) }}
-                                                </span>
-                                            @endif
-                                        </div>
-
-                                        <!-- Selected Ability -->
-                                        <div class="flex items-center justify-center md:justify-start gap-2">
-                                            <p class="text-lg font-bold text-red-600">Ability:</p>
-                                            <span class="bg-black text-white px-4 py-1 rounded-full text-sm font-semibold">
-                                                {{ $item->ability->name }}
-                                            </span>
-                                        </div>
-
-                                        <!-- Subtotal -->
-                                        <p class="text-lg font-bold text-green-700">Subtotal: ${{ number_format($subtotal, 2) }}</p>
+            <div class="container mx-auto p-6 flex flex-col md:flex-row gap-6">
+                <!-- Cart Section -->
+                <div class="flex-1 bg-gray-500 p-6 rounded-lg shadow-lg border-2 border-gray-600">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Cart</h2>
+                    <ul class="space-y-4">
+                        @foreach ($cartItems as $item)
+                            <li
+                                class="flex items-center justify-between p-3 rounded-lg shadow-md border border-gray-300 bg-gray-300">
+                                <div class="flex items-center gap-4">
+                                    <img src="{{ $item->pokemon->image }}" alt="{{ $item->pokemon->name }}"
+                                        class="w-10 h-10 rounded-lg">
+                                    <div>
+                                        <span class="text-lg font-semibold text-gray-900">{{ ucfirst($item->pokemon->name) }}
+                                            x{{ $item->quantity }}</span>
+                                        <p class="text-sm text-gray-600">Type:
+                                            {{ ucfirst($item->pokemon->pokeType->firstType->name) }}{{ $item->pokemon->pokeType->secondType ? ', ' . ucfirst($item->pokemon->pokeType->secondType->name) : '' }}
+                                        </p>
+                                        <p class="text-sm text-gray-600">Ability: {{ ucfirst($item->ability->name) }}</p>
                                     </div>
+                                </div>
+                                <span
+                                    class="text-gray-700">${{ number_format($item->pokemon->price * $item->quantity, 2) }}</span>
+                                <form action="{{ route('cart.remove', $item->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="text-red-600 font-bold text-xl">&times;</button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
 
-                                    <!-- Quantity Controls -->
-                                    <div class="flex items-center gap-2">
-                                        <form action="{{ route('cart.update', $item->id) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" name="action" value="decrease"
-                                                class="bg-red-600 text-white w-10 h-10 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105">
-                                                −
-                                            </button>
-                                        </form>
-                                        <span class="text-xl font-bold">{{ $item->quantity }}</span>
-                                        <form action="{{ route('cart.update', $item->id) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" name="action" value="increase"
-                                                class="bg-green-600 text-white w-10 h-10 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-green-800 transition-transform transform hover:scale-105">
-                                                +
-                                            </button>
-                                        </form>
-                                    </div>
-
-                                    <!-- Remove Button -->
-                                    <form action="{{ route('cart.remove', $item->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit"
-                                            class="bg-red-600 text-white px-4 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105">
-                                            Remove
-                                        </button>
-                                    </form>
-                                </li>
-                    @endforeach
-                </ul>
-
-                <!-- Cart Summary -->
-                <div class="text-center mt-6">
-                    <p class="text-2xl font-bold text-green-700">
-                        Total:
-                        ${{ number_format($cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity), 2) }}
-                    </p>
-                    <a href="{{ route('checkout') }}"
-                        class="bg-green-600 text-white px-8 py-3 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-green-800 transition-transform transform hover:scale-105 mt-4 inline-block">
-                        Proceed to Checkout
-                    </a>
+                <!-- Order Summary Section -->
+                <div class="w-full md:w-1/3 bg-gray-500 p-6 rounded-lg shadow-lg border-2 border-gray-600">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Order Summary</h2>
+                    <div class="flex justify-between text-lg font-semibold">
+                        <span>Total Items: {{ $cartItems->sum('quantity') }}</span>
+                        <span>${{ number_format($cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity), 2) }}</span>
+                    </div>
+                    <hr class="my-4 border-gray-500">
+                    <div>
+                        <input type="text" placeholder="Promotion code"
+                            class="w-full p-2 border border-gray-500 rounded-lg">
+                        <button class="w-full bg-red-500 text-white mt-2 p-2 rounded-lg font-bold">Apply</button>
+                    </div>
+                    <hr class="my-4 border-gray-500">
+                    <div class="flex justify-between text-xl font-bold">
+                        <span>Total:</span>
+                        <span
+                            class="text-green-600">${{ number_format($cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity), 2) }}</span>
+                    </div>
                 </div>
             </div>
+
+            <!-- Proceed Button -->
+            <div class="container mx-auto mt-6 text-center">
+                <form action="{{ route('checkout') }}" method="GET">
+                    @foreach ($cartItems as $item)
+                        <input type="hidden" name="ability_id[{{ $item->id }}]" value="{{ $item->ability_id }}">
+                    @endforeach
+                    <button type="submit"
+                        class="w-full bg-gray-700 text-white text-lg font-bold p-4 rounded-lg shadow-md">Proceed</button>
+                </form>
+            </div>
+
         @else
             <div class="text-center">
-                <p class="text-2xl font-bold text-red-600">Your cart is empty.</p>
+                <p class="text-2xl font-bold text-yellow-400">Your cart is empty.</p>
                 <a href="{{ route('pokemons.index') }}"
-                    class="bg-blue-600 text-white px-8 py-3 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-blue-800 transition-transform transform hover:scale-105 mt-6 inline-block">
+                    class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-8 py-3 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-blue-700 hover:to-purple-600 transition-transform transform hover:scale-105 mt-6 inline-block">
                     <i class="fas fa-shopping-cart"></i> Return to Shop
                 </a>
             </div>
         @endif
     </div>
 
-
-
     <!-- Footer -->
-    <footer class="text-center p-5 bg-black text-white mt-10">
+    <footer class="text-center p-5 bg-gray-800 text-white mt-10">
         <p class="text-lg font-bold">Gotta Buy 'Em All! |
             <a href="https://pokeapi.co/" target="_blank" class="text-yellow-400 hover:underline">PokéAPI</a>
         </p>

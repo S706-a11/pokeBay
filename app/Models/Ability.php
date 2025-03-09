@@ -19,4 +19,5 @@ class Ability extends Model
     {
         return $this->hasMany(UserPokemon::class);
     }
+    
 }
