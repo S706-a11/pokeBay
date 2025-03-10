@@ -10,6 +10,7 @@
     @vite('resources/js/search.js')
     @vite('resources/js/typeColors.js')
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </head>
 
 <body class="bg-gray-900 text-white font-sans">
@@ -18,23 +19,12 @@
     <nav class="bg-gray-800 p-4 shadow-lg">
         <div class="container mx-auto flex justify-between items-center">
             <!-- Title -->
-            <a href="{{ route('home') }}"
-                class="text-2xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
-                PokéBay
+            <a href="{{ route('pokemons.index') }}"
+                >
+                <div class="text-4xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
+                    PokéBay
+                </div>
             </a>
-
-            <!-- Navigation Links -->
-            <div class="space-x-6">
-                <a href="{{ route('pokemons.index') }}"
-                    class="text-lg hover:text-yellow-400 transition-colors">Pokémons</a>
-                <a href="{{ route('cart.index') }}" class="text-lg hover:text-yellow-400 transition-colors">Cart</a>
-                <a href="{{ route('reviews.index') }}"
-                    class="text-lg hover:text-yellow-400 transition-colors">Reviews</a>
-                @auth
-                    <a href="{{ route('user.pokemon') }}" class="text-lg hover:text-yellow-400 transition-colors">My
-                        Pokémon</a>
-                @endauth
-            </div>
 
             <!-- User Section -->
             <div class="flex items-center space-x-4">
@@ -55,24 +45,37 @@
                                         </span>
                                     @endif
                                 </div>
-
-                                <!-- Profile Dropdown -->
-                                <div class="relative">
-                                    <button class="text-lg hover:text-yellow-400 transition-colors focus:outline-none">
+                                <div x-data="{ open: false }" class="relative inline-block text-left">
+                                    <!-- Button -->
+                                    <button @click="open = !open"
+                                        class=" px-5 py-2 text-lg font-bold hover:text-yellow-400 transition-transform transform hover:scale-105">
                                         <i class="fas fa-user"></i>
                                     </button>
-                                    <div class="absolute right-0 mt-2 w-48 bg-gray-700 rounded-lg shadow-lg py-2 hidden">
-                                        <a href="{{ route('profile.edit') }}"
-                                            class="block px-4 py-2 text-sm hover:bg-gray-600">Profile</a>
-                                        <a href="{{ route('dashboard') }}"
-                                            class="block px-4 py-2 text-sm hover:bg-gray-600">Dashboard</a>
-                                        <form method="POST" action="{{ route('logout') }}"
-                                            class="block px-4 py-2 text-sm hover:bg-gray-600">
-                                            @csrf
-                                            <button type="submit">Logout</button>
-                                        </form>
+
+                                    <!-- Dropdown Menu -->
+                                    <div x-show="open" @click.away="open = false"
+                                        class="absolute right-0 mt-2 w-44 bg-white divide-y divide-gray-100 rounded-lg shadow-lg dark:bg-gray-700">
+                                        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
+                                            <li>
+                                                @auth
+                                                    <a href="{{ route('user.pokemon') }}"
+                                                        class=" block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
+                                                        Pokémon
+                                                    </a>
+                                                @endauth
+                                            </li>
+                                            <a href="{{ route('reviews.index') }}"
+                                                class=" block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">Reviews
+                                            </a>
+                                            <form method="POST" action="{{ route('logout') }}"
+                                                class="block px-4 py-2 text-sm hover:bg-gray-600 hover:text-yellow-400 transition-colors">
+                                                @csrf
+                                                <button type="submit">Logout</button>
+                                            </form>
+                                        </ul>
                                     </div>
                                 </div>
+
                 @else
                     <a href="{{ route('login') }}" class="text-lg hover:text-yellow-400 transition-colors">Login</a>
                     <a href="{{ route('register') }}" class="text-lg hover:text-yellow-400 transition-colors">Register</a>
@@ -83,7 +86,7 @@
 
 
     <!-- Pokémon Grid -->
-    <section class="bg-gray-900 p-2">
+    <section class="bg-gray-900  p-2">
         <div class="container mx-auto">
             <!-- Search Bar -->
             <div class="container mx-auto p-6">
@@ -93,7 +96,7 @@
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
                 @foreach ($pokemons as $pokemon)
-                    <div class="bg-gray-800 rounded-lg p-4 shadow-lg hover:shadow-xl transition-shadow">
+                    <div class="bg-gray-800 rounded-lg p-4 shadow-lg hover:shadow-xl transition-shadow ">
                         <div class="text-center">
                             <h3 class="text-xl font-bold text-yellow-400 mb-2">{{ ucfirst($pokemon->name) }}</h3>
 
@@ -114,7 +117,8 @@
                             </ul>
 
                             <!-- Pokémon Image -->
-                            <div class="border-2 border-gray-700 rounded-lg p-2">
+                            <div
+                                class="flex border-2 border-gray-700 rounded-lg p-2 mx-auto h-40 justify-center items-center">
                                 <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{{ $pokemon->id }}.gif"
                                     alt="{{ $pokemon->name }}" class="mx-auto h-24 w-24 animate-floating"
                                     onerror="this.onerror=null; this.src='{{ $pokemon->image }}';" loading="lazy">
@@ -126,19 +130,21 @@
 
                             <!-- Pokémon Abilities -->
                             <p class="text-md font-bold mt-2">Abilities:</p>
-                            <ul class="flex flex-wrap justify-center gap-2 mt-1">
+                            <div class="flex space-x-2 overflow-x-auto max-w-xs p-2 scrollbar-hide items-center">
                                 @foreach ($pokemon->abilities as $ability)
-                                    <li class="bg-gray-700 text-white px-2 py-1 rounded-lg text-sm">
+                                    <div class="bg-gray-700 text-white px-2 py-1 rounded-lg text-sm whitespace-nowrap">
                                         {{ ucfirst($ability->name) }}
-                                    </li>
+                                    </div>
                                 @endforeach
-                            </ul>
+                            </div>
 
                             <!-- Price and Buy Button -->
                             <p class="text-xl font-bold text-yellow-400 mt-3">$ {{ number_format($pokemon->price, 2) }}</p>
                             @if ($pokemon->quantity_available > 0)
+
                                 <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
-                                    class="bg-yellow-400 text-gray-900 px-4 py-2 text-lg font-bold rounded-lg hover:bg-yellow-500 transition-colors block mt-2">
+                                    class=" bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
+                                                                transition-transform transform hover:scale-105 active:scale-95 duration-200 mt-2 block">
                                     Buy Now
                                 </a>
                             @else
