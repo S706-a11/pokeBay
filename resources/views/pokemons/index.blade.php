@@ -19,11 +19,11 @@
     <nav class="bg-gray-800 p-4 shadow-lg">
         <div class="container mx-auto flex justify-between items-center">
             <!-- Title -->
-            <a href="{{ route('pokemons.index') }}"
-                >
-                <div class="text-4xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
+            <a href="{{ route('pokemons.index') }}">
+                <div class="text-4xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors ">
                     PokéBay
                 </div>
+
             </a>
 
             <!-- User Section -->
