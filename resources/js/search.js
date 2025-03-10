@@ -129,11 +129,12 @@ function createPokemonCard(pokemon, index) {
             <p class="text-md mt-2"><strong>Height:</strong> ${pokemon.height} m</p>
             <p class="text-md"><strong>Weight:</strong> ${pokemon.weight} kg</p>
             <p class="text-md font-bold mt-2">Abilities:</p>
-            <ul class="flex flex-wrap justify-center gap-2 mt-1">
+            <ul class="flex space-x-2 overflow-x-auto max-w-xs p-2 scrollbar-hide justify-center md:justify-start whitespace-nowrap">
                 ${abilitiesHTML}
             </ul>
+
             <p class="text-xl font-bold text-yellow-400 mt-3">$${parseFloat(pokemon.price).toFixed(2)}</p>
-            <a href="/pokemon/${pokemon.id}" class="bg-yellow-400 text-gray-900 px-4 py-2 text-lg font-bold rounded-lg hover:bg-yellow-500 transition-colors block mt-2">
+            <a href="/pokemon/${pokemon.id}" class=" bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 transition-transform transform hover:scale-105 active:scale-95 duration-200 mt-2 block">
                 ${pokemon.quantity_available > 0 ? "Buy Now" : "Out of Stock"}
             </a>
         </div>

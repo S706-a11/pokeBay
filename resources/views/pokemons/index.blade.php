@@ -115,7 +115,7 @@
                             </ul>
 
                             <!-- Pokémon Image -->
-                            <div class="border-2 border-gray-700 rounded-lg p-2">
+                            <div class="flex border-2 border-gray-700 rounded-lg p-2 mx-auto h-40 justify-center items-center">
                                 <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{{ $pokemon->id }}.gif"
                                     alt="{{ $pokemon->name }}" class="mx-auto h-24 w-24 animate-floating"
                                     onerror="this.onerror=null; this.src='{{ $pokemon->image }}';" loading="lazy">
@@ -127,14 +127,13 @@
 
                             <!-- Pokémon Abilities -->
                             <p class="text-md font-bold mt-2">Abilities:</p>
-                            <div class="flex space-x-2 overflow-x-auto max-w-xs p-2 scrollbar-hide">
+                            <div class="flex space-x-2 overflow-x-auto max-w-xs p-2 scrollbar-hide items-center">
                                 @foreach ($pokemon->abilities as $ability)
                                     <div class="bg-gray-700 text-white px-2 py-1 rounded-lg text-sm whitespace-nowrap">
                                         {{ ucfirst($ability->name) }}
                                     </div>
                                 @endforeach
                             </div>
-
 
                             <!-- Price and Buy Button -->
                             <p class="text-xl font-bold text-yellow-400 mt-3">$ {{ number_format($pokemon->price, 2) }}</p>
