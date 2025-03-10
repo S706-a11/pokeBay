@@ -11,18 +11,20 @@ use Auth;
 
 class CheckoutController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Fetch cart items for the logged-in user with the associated Pokémon data
-        $cartItems = CartItem::with('pokemon')
+        // Fetch cart items for the logged-in user with the associated Pokémon and ability data
+        $cartItems = CartItem::with(['pokemon', 'ability'])
             ->whereHas('cart', function ($query) {
                 $query->where('user_id', Auth::id());
-            })
-            ->get();
+            })->get();
 
-        // Pass cart items to the view
-        return view('checkout', compact('cartItems'));
+        // Pass ability IDs from the request to the view
+        $abilityIds = $request->input('ability_id', []);
+
+        return view('checkout', compact('cartItems', 'abilityIds'));
     }
+
 
     public function processCheckout(Request $request)
     {
@@ -34,6 +36,11 @@ class CheckoutController extends Controller
 
         // Debug the request data
         \Log::info('Received Ability IDs:', $request->input('ability_id', []));
+
+        // Validate cart items
+        if ($cartItems->isEmpty()) {
+            return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
+        }
 
         // Calculate total price
         $totalPrice = $cartItems->sum(function ($item) {
@@ -58,14 +65,19 @@ class CheckoutController extends Controller
                 continue; // Skip this cart item or handle the error
             }
 
-            // Add order items
-            OrderItem::create([
-                'order_id' => $order->id,
-                'pokemon_id' => $cartItem->pokemon_id,
-                'quantity' => $cartItem->quantity,
-                'ability_id' => $abilityId, // Use retrieved ability ID
-                'price' => $cartItem->pokemon->price,
-            ]);
+            try {
+                // Create OrderItem
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'pokemon_id' => $cartItem->pokemon_id,
+                    'quantity' => $cartItem->quantity,
+                    'ability_id' => $abilityId, // Pass ability_id here
+                    'price' => $cartItem->pokemon->price,
+                ]);
+                \Log::info("OrderItem successfully created for Pokemon ID: {$cartItem->pokemon_id}");
+            } catch (\Exception $e) {
+                \Log::error("Error creating OrderItem: " . $e->getMessage());
+            }
 
             // Update inventory
             $pokemon = Pokemon::find($cartItem->pokemon_id);
@@ -87,6 +99,7 @@ class CheckoutController extends Controller
                     ->update([
                         'quantity' => $userPokemon->quantity + $cartItem->quantity,
                         'ability_id' => $abilityId, // Update ability_id
+                        'updated_at' => now(),
                     ]);
             } else {
                 // Insert new Pokémon record with ability
@@ -106,13 +119,24 @@ class CheckoutController extends Controller
             $query->where('user_id', Auth::id());
         })->delete();
 
-        return redirect()->route('checkout.success')->with('success', 'Order placed successfully!');
+        return redirect()->route('checkout.success', ['orderId' => $order->id])
+            ->with('success', 'Order placed successfully!');
     }
 
 
-
-    public function success()
+    public function success($orderId)
     {
-        return view('checkout.success');
+        $order = Order::with('orderItems.pokemon')
+            ->where('user_id', auth()->id())
+            ->where('id', $orderId)
+            ->first();
+
+        if (!$order) {
+            return redirect()->route('pokemons.index')->with('error', 'No recent orders found.');
+        }
+
+        return view('checkout.success', compact('order'));
     }
+
+
 }
