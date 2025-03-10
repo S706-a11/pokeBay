@@ -84,7 +84,7 @@
 
 
     <!-- Pokémon Grid -->
-    <section class="bg-gray-900 p-2">
+    <section class="bg-gray-900  p-2">
         <div class="container mx-auto">
             <!-- Search Bar -->
             <div class="container mx-auto p-6">
@@ -94,7 +94,7 @@
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
                 @foreach ($pokemons as $pokemon)
-                    <div class="bg-gray-800 rounded-lg p-4 shadow-lg hover:shadow-xl transition-shadow">
+                    <div class="bg-gray-800 rounded-lg p-4 shadow-lg hover:shadow-xl transition-shadow ">
                         <div class="text-center">
                             <h3 class="text-xl font-bold text-yellow-400 mb-2">{{ ucfirst($pokemon->name) }}</h3>
 
@@ -127,22 +127,24 @@
 
                             <!-- Pokémon Abilities -->
                             <p class="text-md font-bold mt-2">Abilities:</p>
-                            <ul class="flex flex-wrap justify-center gap-2 mt-1">
+                            <div class="flex space-x-2 overflow-x-auto max-w-xs p-2 scrollbar-hide">
                                 @foreach ($pokemon->abilities as $ability)
-                                    <li class="bg-gray-700 text-white px-2 py-1 rounded-lg text-sm">
+                                    <div class="bg-gray-700 text-white px-2 py-1 rounded-lg text-sm whitespace-nowrap">
                                         {{ ucfirst($ability->name) }}
-                                    </li>
+                                    </div>
                                 @endforeach
-                            </ul>
+                            </div>
+
 
                             <!-- Price and Buy Button -->
                             <p class="text-xl font-bold text-yellow-400 mt-3">$ {{ number_format($pokemon->price, 2) }}</p>
                             @if ($pokemon->quantity_available > 0)
+
                                 <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
-                                class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
-                                transition-transform transform hover:scale-105 active:scale-95 duration-200">
-                                Buy Now
-                            </a>
+                                    class=" bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
+                                        transition-transform transform hover:scale-105 active:scale-95 duration-200 mt-2 block">
+                                    Buy Now
+                                </a>
                             @else
                                 <p class="text-lg font-bold text-red-400 mt-2">Out of Stock</p>
                             @endif
