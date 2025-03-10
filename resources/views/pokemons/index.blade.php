@@ -10,6 +10,7 @@
     @vite('resources/js/search.js')
     @vite('resources/js/typeColors.js')
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </head>
 
 <body class="bg-yellow-400 font-comic text-black">
@@ -55,10 +56,34 @@
             <!-- User Button -->
             <div>
                 @auth
-                    <a href="{{ route('pokemons.index', ['q' => $search]) }}"
-                        class="bg-yellow-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-yellow-800 transition-transform transform hover:scale-105">
-                        USER
+                <div x-data="{ open: false }" class="relative inline-block text-left">
+    <!-- Button -->
+    <button @click="open = !open" class="ml-4 bg-yellow-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-yellow-800 transition-transform transform hover:scale-105">
+        USER
+    </button>
+
+    <!-- Dropdown Menu -->
+    <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-44 bg-white divide-y divide-gray-100 rounded-lg shadow-lg dark:bg-gray-700">
+        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200 ">
+            <l>
+                <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Dashboard</a>
+            </li>
+            <li>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <a 
+                        onclick="event.preventDefault(); this.closest('form').submit();"
+                        class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white cursor-pointer">
+                        Logout
                     </a>
+                </form>
+            </li>
+        </ul>
+    </div>
+    
+
+    </div>
+
                 @else
                     <a href="{{ route('login') }}"
                         class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-blue-700 hover:to-purple-600 transition-transform transform hover:scale-110">
@@ -79,8 +104,7 @@
 
     <!-- Pokémon Grid -->
     <div class="container mx-auto p-6 animate-fade-in">
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6" >
             @foreach ($pokemons as $pokemon)
                         <div
                             class="pokemon-card bg-white border-4 border-black rounded-lg p-5 text-center shadow-lg shadow-black flex flex-col justify-between h-full 
@@ -130,7 +154,7 @@
                                 class="bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
                                 transition-transform transform hover:scale-105 active:scale-95 duration-200">
                                 Buy Now
-                            </a>
+                            </a>    
                             @else
                                 <p class="text-lg font-bold text-red-600">Out of Stock</p>
                             

@@ -35,7 +35,7 @@
                 class="bg-gradient-to-r from-yellow-500 to-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-600 hover:to-red-700 transition-transform transform hover:scale-110">
                 Back to Pokémon List
             </a>
-            <h1 class="text-5xl text-white font-bold drop-shadow-lg">PokéBay</h1>
+            <h1 class="text-5xl text-white font-bold drop-shadow-lg ">PokéBay</h1>
             <div class="flex items-center gap-4">
 
                 @auth

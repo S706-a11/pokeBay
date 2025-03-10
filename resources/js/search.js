@@ -90,7 +90,7 @@ function createPokemonCard(pokemon, index) {
             <ul class="flex flex-wrap justify-center gap-2 py-2">
                 ${firstType} ${secondType}
             </ul>
-            <div class = "bg-white p-8 rounded-lg shadow-2xl border-4 border-black max-w-4xl mx-auto">${pokemonImage.outerHTML}</div>
+            <div class = "border-4 border-black shadow-md h-40 w-40 mx-auto flex items-center justify-center">${pokemonImage.outerHTML}</div>
             <br>
             <p class="text-md"><strong>Height:</strong> ${pokemon.height} m</p>
             <p class="text-md"><strong>Weight:</strong> ${pokemon.weight} kg</p>
@@ -105,7 +105,7 @@ function createPokemonCard(pokemon, index) {
         </a>
         
     `;
-    
+
     // Add animation delay for staggered effect
     setTimeout(() => {
         card.style.opacity = "1";
