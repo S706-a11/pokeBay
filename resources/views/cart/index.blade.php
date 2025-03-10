@@ -132,11 +132,13 @@
     </div>
 
     <!-- Footer -->
-    <footer class="text-center p-5 bg-gray-800 text-white mt-10">
-        <p class="text-lg font-bold">Gotta Buy 'Em All! |
+        <!-- i want it to be at the bottom of the page -->
+    <footer class="bg-gray-800 p-4 text-center absolute bottom-0 w-full">
+    <p class="text-lg font-bold">Gotta Buy 'Em All! |
             <a href="https://pokeapi.co/" target="_blank" class="text-yellow-400 hover:underline">PokéAPI</a>
         </p>
     </footer>
+    <!-- End of Footer -->
 </body>
 
 </html>
