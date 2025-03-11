@@ -56,6 +56,18 @@ Route::get('/reviews/{id}', [ReviewController::class, 'show'])->name('reviews.sh
 Route::put('/reviews/{id}', [ReviewController::class, 'update'])->name('reviews.update');
 Route::delete('/reviews/{id}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 
+// User profile Routes
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+
+});
+
+
+
 
 
 

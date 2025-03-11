@@ -18,7 +18,7 @@
                 <a href="{{ route('cart.index') }}" class="hover:text-gray-400">Cart</a>
                 <a href="{{ route('reviews.index') }}" class="hover:text-gray-400">Reviews</a>
                 @auth
-                    <a href="{{ route('profile.edit') }}" class="hover:text-gray-400">Profile</a>
+                    <a href="{{ route('profile.index') }}" class="hover:text-gray-400">Profile</a>
                 @else
                     <a href="{{ route('login') }}" class="hover:text-gray-400">Login</a>
                     <a href="{{ route('register') }}" class="hover:text-gray-400">Register</a>
