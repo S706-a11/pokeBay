@@ -1,100 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PokéBay</title>
-    @vite('resources/css/app.css')
-    @vite('resources/css/indexAnimation.css')
-    @vite('resources/js/search.js')
-    @vite('resources/js/typeColors.js')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-</head>
+@section('title', 'Pokemons - PokéBay')
 
-<body class="bg-gray-900 text-white font-sans">
+@section('content')
 
-    <!-- Header -->
-    <nav class="bg-gray-800 p-4 shadow-lg">
-    <div class="container mx-auto flex justify-between items-center">
-        <!-- Title -->
-        <a href="{{ route('pokemons.index') }}">
-            <div class="text-4xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
-                PokéBay
-            </div>
-        </a>
-
-        <!-- User Section -->
-        <div class="flex items-center space-x-4">
-            @auth
-                <!-- Cart Button -->
-                <div class="relative">
-                    <a href="{{ route('cart.index') }}" class="text-lg hover:text-yellow-400 transition-colors">
-                        <i class="fas fa-shopping-cart"></i>
-                    </a>
-
-                    @php
-                        $cart = \App\Models\Cart::where('user_id', auth()->id())->first();
-                        $cartCount = $cart ? $cart->cartItems()->sum('quantity') : 0;
-                    @endphp
-
-                    @if ($cartCount > 0)
-                        <span class="absolute top-0 right-0 -mt-2 -mr-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">
-                            {{ $cartCount }}
-                        </span>
-                    @endif
-                </div>
-
-                <!-- User Dropdown -->
-                <div x-data="{ open: false }" class="relative inline-block text-left">
-                    <!-- Button -->
-                    <button @click="open = !open"
-                        class="px-5 py-2 text-lg font-bold hover:text-yellow-400 transition-transform transform hover:scale-105">
-                        <i class="fas fa-user"></i>
-                    </button>
-
-                    <!-- Dropdown Menu -->
-                    <div x-show="open" @click.away="open = false"
-                        class="absolute right-0 mt-2 w-44 bg-white divide-y divide-gray-100 rounded-lg shadow-lg dark:bg-gray-700">
-                        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
-                            <li>
-                                <a href="{{ route('profile.index') }}"
-                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
-                                    Profile
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('user.pokemon') }}"
-                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
-                                    Pokémon
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('reviews.index') }}"
-                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
-                                    Reviews
-                                </a>
-                            </li>
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit"
-                                        class="block w-full text-left px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
-                                        Logout
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            @else
-                <a href="{{ route('login') }}" class="text-lg hover:text-yellow-400 transition-colors">Login</a>
-                <a href="{{ route('register') }}" class="text-lg hover:text-yellow-400 transition-colors">Register</a>
-            @endauth
-        </div>
-    </div>
-    </nav>
+    <head>
+        @vite('resources/css/indexAnimation.css')
+        @vite('resources/js/search.js')
+        @vite('resources/js/typeColors.js')
+    </head>
 
 
     <!-- Pokémon Grid -->
@@ -129,8 +43,7 @@
                             </ul>
 
                             <!-- Pokémon Image -->
-                            <div
-                                class="flex border-2 border-gray-700 rounded-lg p-2 mx-auto h-40 justify-center items-center">
+                            <div class="flex border-2 border-gray-700 rounded-lg p-2 mx-auto h-40 justify-center items-center">
                                 <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{{ $pokemon->id }}.gif"
                                     alt="{{ $pokemon->name }}" class="mx-auto h-24 w-24 animate-floating"
                                     onerror="this.onerror=null; this.src='{{ $pokemon->image }}';" loading="lazy">
@@ -156,7 +69,7 @@
 
                                 <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
                                     class=" bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
-                                                                transition-transform transform hover:scale-105 active:scale-95 duration-200 mt-2 block">
+                                                                            transition-transform transform hover:scale-105 active:scale-95 duration-200 mt-2 block">
                                     Buy Now
                                 </a>
                             @else
@@ -176,14 +89,5 @@
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-gray-800 py-8">
-        <div class="container mx-auto text-center">
-            <p class="text-lg">Gotta Buy 'Em All! | <a href="https://pokeapi.co/" target="_blank"
-                    class="text-yellow-400 hover:underline">PokéAPI</a></p>
-        </div>
-    </footer>
 
-</body>
-
-</html>
+@endsection

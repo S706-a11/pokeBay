@@ -1,59 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Cart - PokéBay</title>
-    @vite('resources/css/app.css')
-    @vite('resources/js/typeColors.js')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-</head>
+@section('title', 'Your Cart - PokéBay')
 
-<body class="bg-gray-900 text-white font-sans">
+@section('page-title', 'Your Cart')
 
-    <!-- Header -->
-    <nav class="bg-gray-800 p-4 shadow-lg">
-        <div class="container mx-auto flex justify-between items-center">
-            <!-- Back to Pokémon List Button -->
-            <a href="{{ route('pokemons.index') }}"
-                class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-500 hover:to-yellow-700 transition-transform transform hover:scale-105">
-                <i class="fas fa-arrow-left"></i> Back to Pokémon List
-            </a>
-
-            <!-- Page Title -->
-            <h1 class="text-4xl text-yellow-400 font-bold drop-shadow-md">Your Cart</h1>
-
-            <!-- Right Side Buttons -->
-            <div class="flex items-center gap-4">
-                <!-- My Pokémon Button -->
-                @auth
-                    <a href="{{ route('user.pokemon') }}"
-                        class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-blue-700 hover:to-purple-600 transition-transform transform hover:scale-105">
-                        <i class="fas fa-box"></i> My Pokémon
-                    </a>
-                @endauth
-
-                <!-- Logout/Login Button -->
-                @auth
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit"
-                            class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-500 hover:to-yellow-700 transition-transform transform hover:scale-105">
-                            Logout
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}"
-                        class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-500 hover:to-yellow-700 transition-transform transform hover:scale-105">
-                        Login
-                    </a>
-                @endauth
-            </div>
-        </div>
-    </nav>
-
-    <!-- Cart Items -->
+@section('content')
     <div class="container mx-auto p-6">
         @if ($cartItems->count() > 0)
             <div class="container mx-auto p-6 flex flex-col md:flex-row gap-6">
@@ -76,8 +27,7 @@
                                         <p class="text-sm text-gray-600">Ability: {{ ucfirst($item->ability->name) }}</p>
                                     </div>
                                 </div>
-                                <span
-                                    class="text-gray-700">${{ number_format($item->pokemon->price * $item->quantity, 2) }}</span>
+                                <span class="text-gray-700">${{ number_format($item->pokemon->price * $item->quantity, 2) }}</span>
                                 <form action="{{ route('cart.remove', $item->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="text-red-600 font-bold text-xl">&times;</button>
@@ -96,15 +46,15 @@
                     </div>
                     <hr class="my-4 border-gray-500">
                     <div>
-                        <input type="text" placeholder="Promotion code"
-                            class="w-full p-2 border border-gray-500 rounded-lg">
+                        <input type="text" placeholder="Promotion code" class="w-full p-2 border border-gray-500 rounded-lg">
                         <button class="w-full bg-red-500 text-white mt-2 p-2 rounded-lg font-bold">Apply</button>
                     </div>
                     <hr class="my-4 border-gray-500">
                     <div class="flex justify-between text-xl font-bold">
                         <span>Total:</span>
-                        <span
-                            class="text-green-600">${{ number_format($cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity), 2) }}</span>
+                        <span class="text-green-400">
+                            ${{ number_format($cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity), 2) }}
+                        </span>
                     </div>
                 </div>
             </div>
@@ -123,22 +73,7 @@
         @else
             <div class="text-center">
                 <p class="text-2xl font-bold text-yellow-400">Your cart is empty.</p>
-                <a href="{{ route('pokemons.index') }}"
-                    class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-8 py-3 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-blue-700 hover:to-purple-600 transition-transform transform hover:scale-105 mt-6 inline-block">
-                    <i class="fas fa-shopping-cart"></i> Return to Shop
-                </a>
             </div>
         @endif
     </div>
-
-    <!-- Footer -->
-        <!-- i want it to be at the bottom of the page -->
-    <footer class="bg-gray-800 p-4 text-center absolute bottom-0 w-full">
-    <p class="text-lg font-bold">Gotta Buy 'Em All! |
-            <a href="https://pokeapi.co/" target="_blank" class="text-yellow-400 hover:underline">PokéAPI</a>
-        </p>
-    </footer>
-    <!-- End of Footer -->
-</body>
-
-</html>
+@endsection

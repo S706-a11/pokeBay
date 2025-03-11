@@ -1,98 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $pokemon->name }} - PokéBay</title>
-    @vite('resources/css/app.css')
-    @vite('resources/css/showAnimation.css')
-    @vite('resources/js/typeColors.js')
-    @vite('resources/js/chart.js')
-    <script>
-        window.pokemonId = {{ $pokemon->id ?? 'null' }};
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-</head>
+@section('title', 'Show - PokéBay')
 
-<body class="bg-gray-900 text-white font-sans">
+@section('content')
+
+    <head>
+        @vite('resources/css/showAnimation.css')
+        @vite('resources/js/typeColors.js')
+        @vite('resources/js/chart.js')
+        <script>
+            window.pokemonId = {{ $pokemon->id ?? 'null' }};
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    </head>
 
     <!-- Notification Section -->
     @if (session('success'))
-        <div
-            class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg animate-fade-in-out z-10">
-            {{ session('success') }}
+        <div id="notification"
+            class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-green-400 to-green-600 text-white px-8 py-4 rounded-xl shadow-2xl flex items-center space-x-3 animate-slide-down z-50">
+            <!-- Checkmark Icon -->
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <!-- Notification Message -->
+            <span class="text-lg font-semibold">{{ session('success') }}</span>
         </div>
+        <script>
+            // Automatically dismiss the notification after 3 seconds
+            setTimeout(() => {
+                const notification = document.getElementById('notification');
+                if (notification) {
+                    // Add fade-out animation
+                    notification.classList.add('fade-out');
+                    // Remove the element after the animation ends
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 600);
+                }
+            }, 3000); 
+        </script>
+
     @endif
-
-    <!-- Header -->
-    <nav class="bg-gray-800 p-4 shadow-lg">
-        <div class="container mx-auto flex justify-between items-center">
-            <!-- Title -->
-            <a href="{{ route('home') }}"
-                class="text-2xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
-                PokéBay
-            </a>
-
-            <!-- Navigation Links -->
-            <div class="space-x-6">
-                <a href="{{ route('pokemons.index') }}"
-                    class="text-lg hover:text-yellow-400 transition-colors">Pokémons</a>
-                <a href="{{ route('cart.index') }}" class="text-lg hover:text-yellow-400 transition-colors">Cart</a>
-                <a href="{{ route('reviews.index') }}"
-                    class="text-lg hover:text-yellow-400 transition-colors">Reviews</a>
-                @auth
-                    <a href="{{ route('user.pokemon') }}" class="text-lg hover:text-yellow-400 transition-colors">My
-                        Pokémon</a>
-                @endauth
-            </div>
-
-            <!-- User Section -->
-            <div class="flex items-center space-x-4">
-                @auth
-                                <!-- Cart Button -->
-                                <div class="relative">
-                                    <a href="{{ route('cart.index') }}" class="text-lg hover:text-yellow-400 transition-colors">
-                                        <i class="fas fa-shopping-cart"></i>
-                                    </a>
-                                    @php
-                                        $cart = \App\Models\Cart::where('user_id', auth()->id())->first();
-                                        $cartCount = $cart ? $cart->cartItems()->sum('quantity') : 0;
-                                    @endphp
-                                    @if ($cartCount > 0)
-                                        <span
-                                            class="absolute top-0 right-0 -mt-2 -mr-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">
-                                            {{ $cartCount }}
-                                        </span>
-                                    @endif
-                                </div>
-
-                                <!-- Profile Dropdown -->
-                                <div class="relative">
-                                    <button class="text-lg hover:text-yellow-400 transition-colors focus:outline-none">
-                                        <i class="fas fa-user"></i>
-                                    </button>
-                                    <div class="absolute right-0 mt-2 w-48 bg-gray-700 rounded-lg shadow-lg py-2 hidden">
-                                        <a href="{{ route('profile.edit') }}"
-                                            class="block px-4 py-2 text-sm hover:bg-gray-600">Profile</a>
-                                        <a href="{{ route('dashboard') }}"
-                                            class="block px-4 py-2 text-sm hover:bg-gray-600">Dashboard</a>
-                                        <form method="POST" action="{{ route('logout') }}"
-                                            class="block px-4 py-2 text-sm hover:bg-gray-600">
-                                            @csrf
-                                            <button type="submit">Logout</button>
-                                        </form>
-                                    </div>
-                                </div>
-                @else
-                    <a href="{{ route('login') }}" class="text-lg hover:text-yellow-400 transition-colors">Login</a>
-                    <a href="{{ route('register') }}" class="text-lg hover:text-yellow-400 transition-colors">Register</a>
-                @endauth
-            </div>
-        </div>
-    </nav>
 
     <!-- Main Content -->
     <div class="container mx-auto p-6 min-h-screen">
@@ -145,8 +95,7 @@
                         @endphp
 
                         @if (@getimagesize($threeDModelUrl))
-                            <img class="w-full h-full object-contain" src="{{ $threeDModelUrl }}"
-                                alt="{{ $pokemon->name }}">
+                            <img class="w-full h-full object-contain" src="{{ $threeDModelUrl }}" alt="{{ $pokemon->name }}">
                         @else
                             <img class="w-full h-full object-contain" src="{{ $imageUrl }}" alt="{{ $pokemon->name }}">
                         @endif
@@ -222,7 +171,7 @@
                         <div class="mt-6">
                             <button type="submit"
                                 class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-6 py-2 md:px-8 md:py-3 text-base md:text-lg font-bold border-4 border-black rounded-lg shadow-lg 
-                                                                            hover:from-yellow-500 hover:to-yellow-700 transition-all transform hover:scale-105 hover:shadow-xl animate-pulse">
+                                                                                                                                                hover:from-yellow-500 hover:to-yellow-700 transition-all transform hover:scale-105 hover:shadow-xl animate-pulse">
                                 Add to Cart
                             </button>
                         </div>
@@ -230,26 +179,19 @@
                 @else
                     <a href="{{ route('login') }}"
                         class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-6 py-2 md:px-8 md:py-3 text-base md:text-lg font-bold border-4 border-black rounded-lg shadow-lg 
-                                                                    hover:from-blue-700 hover:to-purple-600 transition-all transform hover:scale-105 hover:shadow-xl animate-wiggle">
+                                                                                                                                        hover:from-blue-700 hover:to-purple-600 transition-all transform hover:scale-105 hover:shadow-xl animate-wiggle">
                         Login to Add to Cart
                     </a>
                 @endauth
 
                 <!-- Stock Notification -->
-                <p class="text-lg font-bold px-4 py-2 rounded-full shadow-md  w-52 text-center
-        {{ $pokemon->quantity_available > 0 ? 'bg-green-500 text-white' : 'bg-red-600 text-white' }}">
+                <p
+                    class="text-lg font-bold px-4 py-2 rounded-full shadow-md  w-52 text-center
+                                    {{ $pokemon->quantity_available > 0 ? 'bg-green-500 text-white' : 'bg-red-600 text-white' }}">
                     {{ $pokemon->quantity_available > 0 ? $pokemon->quantity_available . ' in Stock' : 'Out of Stock' }}
                 </p>
             </div>
         </div>
     </div>
 
-    <!-- Footer -->
-    <div class="flex flex-col items-center justify-center p-5 bg-gray-800 text-white mt-10 relative">
-        <p class="text-center text-lg font-bold">Gotta Buy 'Em All! | <a href="https://pokeapi.co/" target="_blank"
-                class="text-yellow-400 hover:underline">PokéAPI</a></p>
-    </div>
-
-</body>
-
-</html>
+@endsection
