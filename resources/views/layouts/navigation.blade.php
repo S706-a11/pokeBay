@@ -1,8 +1,10 @@
 <nav class="bg-gray-800 text-white p-4 shadow-lg">
     <div class="container mx-auto flex justify-between items-center">
-        <!-- Home Link -->
-        <a href="{{ route('home') }}" class="text-2xl font-bold hover:text-yellow-400 transition-colors">
-            PokéBay
+        <!-- Title -->
+        <a href="{{ route('pokemons.index') }}">
+            <div class="text-4xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
+                PokéBay
+            </div>
         </a>
 
         <!-- Right Side Buttons -->

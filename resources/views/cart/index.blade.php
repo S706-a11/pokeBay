@@ -52,7 +52,7 @@
                     <hr class="my-4 border-gray-500">
                     <div class="flex justify-between text-xl font-bold">
                         <span>Total:</span>
-                        <span class="text-green-600">
+                        <span class="text-green-400">
                             ${{ number_format($cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity), 2) }}
                         </span>
                     </div>

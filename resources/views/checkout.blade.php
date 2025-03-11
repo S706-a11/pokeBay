@@ -1,8 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Your Cart - PokéBay')
-
-@section('page-title', 'Your Cart')
+@section('title', 'Checkout - PokéBay')
 
 @section('content')
 
