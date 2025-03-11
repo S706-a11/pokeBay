@@ -1,43 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout - PokéBay</title>
-    @vite('resources/css/app.css')
-    @vite('resources/js/typeColors.js')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-</head>
+@section('title', 'Your Cart - PokéBay')
 
-<body class="bg-gray-900 text-white font-sans">
+@section('page-title', 'Your Cart')
 
-    <!-- Header -->
-    <nav class="bg-gray-800 p-4 shadow-lg">
-        <div class="container mx-auto flex justify-between items-center">
-            <a href="{{ route('cart.index') }}"
-                class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-500 hover:to-yellow-700 transition-transform transform hover:scale-105">
-                <i class="fas fa-arrow-left"></i> Back to Cart
-            </a>
-            <h1 class="text-4xl text-yellow-400 font-bold drop-shadow-md">Checkout</h1>
-            <div>
-                @auth
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit"
-                            class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-500 hover:to-yellow-700 transition-transform transform hover:scale-105">
-                            Logout
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}"
-                        class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-yellow-500 hover:to-yellow-700 transition-transform transform hover:scale-105">
-                        Login
-                    </a>
-                @endauth
-            </div>
-        </div>
-    </nav>
+@section('content')
 
     <!-- Checkout Section -->
     <div class="container mx-auto p-6">
@@ -103,13 +70,4 @@
         </div>
     </div>
 
-
-    <!-- Footer -->
-    <footer class="text-center p-5 bg-gray-800 text-white mt-10">
-        <p class="text-lg font-bold">Gotta Buy 'Em All! |
-            <a href="https://pokeapi.co/" target="_blank" class="text-yellow-400 hover:underline">PokéAPI</a>
-        </p>
-    </footer>
-</body>
-
-</html>
+@endsection
