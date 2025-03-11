@@ -58,6 +58,14 @@
                                         <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
                                             <li>
                                                 @auth
+                                                    <a href="{{ route('profile.index') }}"
+                                                        class=" block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
+                                                        Profile
+                                                    </a>
+                                                @endauth
+                                            </li>
+                                            <li>
+                                                @auth
                                                     <a href="{{ route('user.pokemon') }}"
                                                         class=" block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
                                                         Pokémon
@@ -68,7 +76,7 @@
                                                 class=" block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">Reviews
                                             </a>
                                             <form method="POST" action="{{ route('logout') }}"
-                                                class="block px-4 py-2 text-sm hover:bg-gray-600 hover:text-yellow-400 transition-colors">
+                                                class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
                                                 @csrf
                                                 <button type="submit">Logout</button>
                                             </form>
