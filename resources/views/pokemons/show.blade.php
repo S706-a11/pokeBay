@@ -13,6 +13,7 @@
         window.pokemonId = {{ $pokemon->id ?? 'null' }};
     </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
 </head>
@@ -27,27 +28,14 @@
         </div>
     @endif
 
-    <!-- Header -->
     <nav class="bg-gray-800 p-4 shadow-lg">
         <div class="container mx-auto flex justify-between items-center">
             <!-- Title -->
-            <a href="{{ route('home') }}"
-                class="text-2xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
-                PokéBay
+            <a href="{{ route('pokemons.index') }}">
+                <div class="text-4xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
+                    PokéBay
+                </div>
             </a>
-
-            <!-- Navigation Links -->
-            <div class="space-x-6">
-                <a href="{{ route('pokemons.index') }}"
-                    class="text-lg hover:text-yellow-400 transition-colors">Pokémons</a>
-                <a href="{{ route('cart.index') }}" class="text-lg hover:text-yellow-400 transition-colors">Cart</a>
-                <a href="{{ route('reviews.index') }}"
-                    class="text-lg hover:text-yellow-400 transition-colors">Reviews</a>
-                @auth
-                    <a href="{{ route('user.pokemon') }}" class="text-lg hover:text-yellow-400 transition-colors">My
-                        Pokémon</a>
-                @endauth
-            </div>
 
             <!-- User Section -->
             <div class="flex items-center space-x-4">
@@ -69,21 +57,46 @@
                                     @endif
                                 </div>
 
-                                <!-- Profile Dropdown -->
-                                <div class="relative">
-                                    <button class="text-lg hover:text-yellow-400 transition-colors focus:outline-none">
+                                <!-- User Dropdown -->
+                                <div x-data="{ open: false }" class="relative inline-block text-left">
+                                    <!-- Button to Toggle Dropdown -->
+                                    <button @click="open = !open" @keydown.escape.window="open = false"
+                                        class="px-5 py-2 text-lg font-bold hover:text-yellow-400 transition-transform transform hover:scale-105">
                                         <i class="fas fa-user"></i>
                                     </button>
-                                    <div class="absolute right-0 mt-2 w-48 bg-gray-700 rounded-lg shadow-lg py-2 hidden">
-                                        <a href="{{ route('profile.edit') }}"
-                                            class="block px-4 py-2 text-sm hover:bg-gray-600">Profile</a>
-                                        <a href="{{ route('dashboard') }}"
-                                            class="block px-4 py-2 text-sm hover:bg-gray-600">Dashboard</a>
-                                        <form method="POST" action="{{ route('logout') }}"
-                                            class="block px-4 py-2 text-sm hover:bg-gray-600">
-                                            @csrf
-                                            <button type="submit">Logout</button>
-                                        </form>
+
+                                    <!-- Dropdown Menu -->
+                                    <div x-show="open" x-cloak @click.away="open = false" x-transition
+                                        class="absolute right-0 mt-2 w-44 bg-white divide-y divide-gray-100 rounded-lg shadow-lg dark:bg-gray-700 z-10">
+                                        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
+                                            <li>
+                                                <a href="{{ route('profile.index') }}"
+                                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
+                                                    Profile
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('user.pokemon') }}"
+                                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
+                                                    Pokémon
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('reviews.index') }}"
+                                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
+                                                    Reviews
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <form method="POST" action="{{ route('logout') }}">
+                                                    @csrf
+                                                    <button type="submit"
+                                                        class="block w-full text-left px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
+                                                        Logout
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        </ul>
                                     </div>
                                 </div>
                 @else
@@ -91,6 +104,7 @@
                     <a href="{{ route('register') }}" class="text-lg hover:text-yellow-400 transition-colors">Register</a>
                 @endauth
             </div>
+
         </div>
     </nav>
 
@@ -222,7 +236,7 @@
                         <div class="mt-6">
                             <button type="submit"
                                 class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-6 py-2 md:px-8 md:py-3 text-base md:text-lg font-bold border-4 border-black rounded-lg shadow-lg 
-                                                                            hover:from-yellow-500 hover:to-yellow-700 transition-all transform hover:scale-105 hover:shadow-xl animate-pulse">
+                                                                                        hover:from-yellow-500 hover:to-yellow-700 transition-all transform hover:scale-105 hover:shadow-xl animate-pulse">
                                 Add to Cart
                             </button>
                         </div>
@@ -230,7 +244,7 @@
                 @else
                     <a href="{{ route('login') }}"
                         class="bg-gradient-to-r from-blue-600 to-purple-500 text-white px-6 py-2 md:px-8 md:py-3 text-base md:text-lg font-bold border-4 border-black rounded-lg shadow-lg 
-                                                                    hover:from-blue-700 hover:to-purple-600 transition-all transform hover:scale-105 hover:shadow-xl animate-wiggle">
+                                                                                hover:from-blue-700 hover:to-purple-600 transition-all transform hover:scale-105 hover:shadow-xl animate-wiggle">
                         Login to Add to Cart
                     </a>
                 @endauth

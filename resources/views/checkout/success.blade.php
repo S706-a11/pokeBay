@@ -1,23 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order Receipt - PokéBay</title>
-    @vite('resources/css/app.css')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-</head>
+@section('title', 'Checkout - PokéBay')
 
-<body class="bg-gray-900 text-white font-sans">
-
-    <!-- Header -->
-    <nav class="bg-gray-800 p-4 shadow-lg">
-        <div class="container mx-auto text-center">
-            <h1 class="text-4xl text-yellow-400 font-bold drop-shadow-md">Order Success</h1>
-        </div>
-    </nav>
-
+@section('content')
     <!-- Order Confirmation -->
     <div class="container mx-auto text-center p-6">
         <h2 class="text-2xl font-bold text-green-400">Your order has been placed successfully!</h2>
@@ -60,13 +45,4 @@
         </a>
     </div>
 
-    <!-- Footer -->
-    <footer class="text-center p-5 bg-gray-800 text-white mt-10">
-        <p class="text-lg font-bold">Gotta Buy 'Em All! |
-            <a href="https://pokeapi.co/" target="_blank" class="text-yellow-400 hover:underline">PokéAPI</a>
-        </p>
-    </footer>
-
-</body>
-
-</html>
+@endsection
