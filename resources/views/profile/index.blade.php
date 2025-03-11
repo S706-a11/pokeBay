@@ -14,83 +14,84 @@
 <body>
     <!-- Header -->
     <nav class="bg-gray-800 p-4 shadow-lg">
-    <div class="container mx-auto flex justify-between items-center">
-        <!-- Title -->
-        <a href="{{ route('pokemons.index') }}">
-            <div class="text-4xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
-                PokéBay
-            </div>
-        </a>
-
-        <!-- User Section -->
-        <div class="flex items-center space-x-4">
-            @auth
-                <!-- Cart Button -->
-                <div class="relative">
-                    <a href="{{ route('cart.index') }}" class="text-lg hover:text-yellow-400 transition-colors">
-                        <i class="fas fa-shopping-cart"></i>
-                    </a>
-
-                    @php
-                        $cart = \App\Models\Cart::where('user_id', auth()->id())->first();
-                        $cartCount = $cart ? $cart->cartItems()->sum('quantity') : 0;
-                    @endphp
-
-                    @if ($cartCount > 0)
-                        <span class="absolute top-0 right-0 -mt-2 -mr-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">
-                            {{ $cartCount }}
-                        </span>
-                    @endif
+        <div class="container mx-auto flex justify-between items-center">
+            <!-- Title -->
+            <a href="{{ route('pokemons.index') }}">
+                <div class="text-4xl font-bold text-yellow-400 hover:text-yellow-300 transition-colors">
+                    PokéBay
                 </div>
+            </a>
 
-                <!-- User Dropdown -->
-                <div x-data="{ open: false }" class="relative inline-block text-left">
-                    <!-- Button -->
-                    <button @click="open = !open"
-                        class="px-5 py-2 text-lg font-bold hover:text-yellow-400 transition-transform transform hover:scale-105">
-                        <i class="fas fa-user"></i>
-                    </button>
+            <!-- User Section -->
+            <div class="flex items-center space-x-4">
+                @auth
+                                <!-- Cart Button -->
+                                <div class="relative">
+                                    <a href="{{ route('cart.index') }}" class="text-lg hover:text-yellow-400 transition-colors">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </a>
 
-                    <!-- Dropdown Menu -->
-                    <div x-show="open" @click.away="open = false"
-                        class="absolute right-0 mt-2 w-44 bg-white divide-y divide-gray-100 rounded-lg shadow-lg dark:bg-gray-700">
-                        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
-                            <li>
-                                <a href="{{ route('profile.index') }}"
-                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
-                                    Profile
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('user.pokemon') }}"
-                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
-                                    Pokémon
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ route('reviews.index') }}"
-                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
-                                    Reviews
-                                </a>
-                            </li>
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit"
-                                        class="block w-full text-left px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
-                                        Logout
+                                    @php
+                                        $cart = \App\Models\Cart::where('user_id', auth()->id())->first();
+                                        $cartCount = $cart ? $cart->cartItems()->sum('quantity') : 0;
+                                    @endphp
+
+                                    @if ($cartCount > 0)
+                                        <span
+                                            class="absolute top-0 right-0 -mt-2 -mr-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">
+                                            {{ $cartCount }}
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <!-- User Dropdown -->
+                                <div x-data="{ open: false }" class="relative inline-block text-left">
+                                    <!-- Button -->
+                                    <button @click="open = !open"
+                                        class="px-5 py-2 text-lg font-bold hover:text-yellow-400 transition-transform transform hover:scale-105">
+                                        <i class="fas fa-user"></i>
                                     </button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            @else
-                <a href="{{ route('login') }}" class="text-lg hover:text-yellow-400 transition-colors">Login</a>
-                <a href="{{ route('register') }}" class="text-lg hover:text-yellow-400 transition-colors">Register</a>
-            @endauth
+
+                                    <!-- Dropdown Menu -->
+                                    <div x-show="open" @click.away="open = false"
+                                        class="absolute right-0 mt-2 w-44 bg-white divide-y divide-gray-100 rounded-lg shadow-lg dark:bg-gray-700">
+                                        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
+                                            <li>
+                                                <a href="{{ route('profile.index') }}"
+                                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
+                                                    Profile
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('user.pokemon') }}"
+                                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
+                                                    Pokémon
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('reviews.index') }}"
+                                                    class="block px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
+                                                    Reviews
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <form method="POST" action="{{ route('logout') }}">
+                                                    @csrf
+                                                    <button type="submit"
+                                                        class="block w-full text-left px-4 py-2 hover:bg-gray-100 hover:text-yellow-400 transition-colors dark:hover:bg-gray-600">
+                                                        Logout
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                @else
+                    <a href="{{ route('login') }}" class="text-lg hover:text-yellow-400 transition-colors">Login</a>
+                    <a href="{{ route('register') }}" class="text-lg hover:text-yellow-400 transition-colors">Register</a>
+                @endauth
+            </div>
         </div>
-    </div>
     </nav>
 
     <!-- Profile Section -->
@@ -99,18 +100,27 @@
             <h2 class="text-3xl font-bold text-yellow-400 mb-6 text-center">My Profile</h2>
 
             <div class="flex flex-col md:flex-row items-center gap-6">
-                <div class="flex items
-                -center gap-4">
+                <div class="flex items-center gap-4">
                     <img src="{{ auth()->user()->profile_photo_url }}" alt="{{ auth()->user()->name }}"
                         class="w-24 h-24 object-cover rounded-full p-1 border-4 border-yellow-400">
                     <div>
-                        <h3 class="text-2xl font-bold text-yellow-400">{{ auth()->user()->name }}</h3>
-                        <p class="text-lg text-green-400 font-semibold">{{ auth()->user()->email }}</p>
-                        <p class="text-lg text-green-500 font-semibold">{{ auth()->user()->created_at->diffForHumans() }}</p>
+                        <div>
+                            <div>
+                                <label for="first_name"
+                                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
+                                <input type="text" id="first_name"
+                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                    placeholder="John" required />
+                            </div>
+                        </div>
+                        <div class="text-lg text-green-400 font-semibold">{{ auth()->user()->email }}</div>
+
                     </div>
+
                 </div>
             </div>
         </div>
+    </div>
     </div>
 
 </body>
