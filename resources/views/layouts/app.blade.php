@@ -22,10 +22,10 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 py-8">
-        <div class="container mx-auto text-center">
-            <p>&copy; {{ date('Y') }} PokeBay. All rights reserved.</p>
-        </div>
+    <footer class="text-center p-5 bg-gray-800 text-white mt-10">
+        <p class="text-lg font-bold">Gotta Catch 'Em All! |
+            <a href="https://pokeapi.co/" target="_blank" class="text-yellow-400 hover:underline">PokéAPI</a>
+        </p>
     </footer>
 
 </body>

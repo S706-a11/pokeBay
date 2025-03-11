@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout - PokéBay')
+@section('title', 'Success - PokéBay')
 
 @section('content')
     <!-- Order Confirmation -->
