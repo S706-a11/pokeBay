@@ -1,0 +1,223 @@
+/* Fade-in-down animation */
+@keyframes fade-in-down {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-down {
+    animation: fade-in-down 1s ease-out forwards;
+}
+
+/* Fade-in-up animation */
+@keyframes fade-in-up {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fade-in-up 1s ease-out forwards;
+}
+
+/* Move background animation */
+@keyframes move-background {
+    0% {
+        background-position: 0 0;
+    }
+
+    100% {
+        background-position: 100% 100%;
+    }
+}
+
+.animate-move-background {
+    animation: move-background 20s linear infinite;
+}
+
+/* Delay utilities */
+.animate-delay-200 {
+    animation-delay: 0.2s;
+}
+
+.animate-delay-400 {
+    animation-delay: 0.4s;
+}
+
+.animate-delay-600 {
+    animation-delay: 0.6s;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    /* IE and Edge */
+    scrollbar-width: none;
+    /* Firefox */
+}
+
+.pokemon-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.center-pokemon {
+    transform: scale(1.1) translateY(-10px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+
+#pokemonScroll {
+    cursor: grab;
+}
+
+#pokemonScroll:active {
+    cursor: grabbing;
+}
+
+/* Add these styles to your homeAnimation.css file or in the style section */
+
+#pokemonScroll {
+    cursor: grab;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000;
+    scroll-snap-type: x proximity;
+    will-change: scroll-position;
+    padding: 20px 0 30px 0;
+    /* Extra padding to allow space for the center card to grow */
+}
+
+#pokemonScroll::-webkit-scrollbar {
+    display: none;
+}
+
+#pokemonScroll:active {
+    cursor: grabbing;
+}
+
+.pokemon-card {
+    transition: all 0.5s cubic-bezier(0.1, 0.4, 0.2, 1);
+    transform: translateZ(0) scale(0.95);
+    /* Start slightly smaller */
+    will-change: transform, box-shadow, opacity;
+    position: relative;
+    margin: 0 10px;
+    opacity: 0.8;
+    /* Slightly dim non-center cards */
+    filter: brightness(0.9);
+    /* Slightly darker non-center cards */
+}
+
+/* Enhanced center card styling */
+.center-pokemon {
+    transform: translateZ(0) scale(1.15);
+    /* Bigger center card */
+    margin-top: -15px;
+    /* Lift it up slightly */
+    box-shadow:
+        0 14px 28px rgba(255, 215, 0, 0.15),
+        /* Gold tinted shadow */
+        0 10px 10px rgba(0, 0, 0, 0.22);
+    z-index: 10;
+    opacity: 1;
+    /* Full opacity for center card */
+    filter: brightness(1.1);
+    /* Slightly brighter center card */
+}
+
+/* Add a subtle glow effect to the center card */
+.center-pokemon::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.2) 0%, rgba(255, 215, 0, 0) 70%);
+    border-radius: 18px;
+    /* Slightly larger than the card's border-radius */
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.center-pokemon::after {
+    opacity: 1;
+}
+
+/* Add a subtle pulsing animation to the center card */
+@keyframes gentle-pulse {
+    0% {
+        box-shadow: 0 14px 28px rgba(255, 215, 0, 0.15), 0 10px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    50% {
+        box-shadow: 0 14px 28px rgba(255, 215, 0, 0.25), 0 10px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    100% {
+        box-shadow: 0 14px 28px rgba(255, 215, 0, 0.15), 0 10px 10px rgba(0, 0, 0, 0.22);
+    }
+}
+
+.center-pokemon {
+    animation: gentle-pulse 3s infinite ease-in-out;
+}
+
+/* Optimize animations for performance */
+@media (prefers-reduced-motion: reduce) {
+
+    .pokemon-card,
+    .center-pokemon {
+        transition: none;
+        animation: none;
+    }
+}
+
+/* For mobile optimization */
+@media (max-width: 768px) {
+    #pokemonScroll {
+        scroll-snap-type: none;
+    }
+
+    .center-pokemon {
+        transform: translateZ(0) scale(1.1);
+        /* Slightly smaller scale for mobile */
+    }
+}
+
+@keyframes move-svg {
+    0% {
+        transform: translate(0, 0);
+    }
+
+    100% {
+        transform: translate(-100px, -100px);
+    }
+}
+
+.animate-move-background {
+    background-image: url('/images/pokeball-pattern.svg');
+    background-repeat: repeat;
+    background-size: 400px 400px;
+    animation: move-background 30s linear infinite;
+}

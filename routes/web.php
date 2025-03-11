@@ -7,14 +7,11 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\HomeController;
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::get('/', [HomeController::class, 'home'])->name('home');
+Route::get('/load-more-pokemons', [HomeController::class, 'loadMore'])->name('load.more.pokemons');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -37,12 +34,18 @@ Route::post('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.
 Route::post('/cart/update/{id}', [CartController::class, 'updateCart'])->name('cart.update');
 Route::post('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');
 
-// Checkout Routes
-Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
-Route::post('/checkout/process', [CheckoutController::class, 'processCheckout'])->name('checkout.process');
-Route::get('/order/{orderId}/receipt', [CheckoutController::class, 'success'])
-    ->name('checkout.success');
+Route::middleware('auth')->group(function () {
+    // Display the checkout page
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
 
+    // Process the checkout
+    Route::post('/checkout/process', [CheckoutController::class, 'processCheckout'])->name('checkout.process');
+
+    // Display the order receipt (success page)
+    Route::get('/order/{orderId}/receipt', [CheckoutController::class, 'success'])
+        ->name('checkout.success')
+        ->where('orderId', '[0-9]+'); // Ensure orderId is numeric
+});
 
 
 // User Routes
