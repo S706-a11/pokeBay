@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pokemons - PokéBay')
+@section('title', 'Pokémons - PokéBay')
 
 @section('content')
 
@@ -10,84 +10,203 @@
         @vite('resources/js/typeColors.js')
     </head>
 
+    <!-- Hero Banner -->
+    <div class="relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 overflow-hidden">
+        <div class="absolute inset-0 opacity-20">
+            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                    <pattern id="grid-pattern" width="10" height="10" patternUnits="userSpaceOnUse">
+                        <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,215,0,0.2)" stroke-width="0.5"></path>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid-pattern)"></rect>
+            </svg>
+        </div>
+
+        <div class="container mx-auto px-4 py-12 relative z-10">
+            <div class="max-w-3xl mx-auto text-center">
+                <h1
+                    class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-200 mb-4">
+                    Pokémon Collection
+                </h1>
+                <p class="text-gray-300 text-lg mb-8">
+                    Discover and collect your favorite Pokémon from across the regions
+                </p>
+
+                <form id="pokemonSearchForm" action="{{ route('pokemons.index') }}" method="GET"
+                    class="relative max-w-2xl mx-auto mb-2">
+                    <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                        <i class="fas fa-search text-yellow-400"></i>
+                    </div>
+                    <input type="text" id="searchInput" name="q" placeholder="Search by name, type, or ability..."
+                        class="w-full p-4 pl-12 pr-12 border-2 border-gray-700 rounded-full bg-gray-800/70 backdrop-blur-sm text-white focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/30 transition-all shadow-xl"
+                        value="{{ $search ?? '' }}">
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-4">
+                        <button type="submit" class="text-yellow-400 hover:text-yellow-300 transition-colors mr-2">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <button type="button" class="text-gray-400 hover:text-yellow-400 transition-colors filter-button">
+                            <i class="fas fa-sliders-h"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Search Tags (optional feature) -->
+                <div class="flex flex-wrap justify-center gap-2 text-sm mb-2">
+                    <span
+                        class="bg-gray-700/70 text-gray-300 hover:bg-yellow-400 hover:text-gray-900 px-3 py-1 rounded-full cursor-pointer transition-colors search-tag"
+                        data-search="Popular">Popular</span>
+                    <span
+                        class="bg-gray-700/70 text-gray-300 hover:bg-yellow-400 hover:text-gray-900 px-3 py-1 rounded-full cursor-pointer transition-colors search-tag"
+                        data-search="Fire">Fire</span>
+                    <span
+                        class="bg-gray-700/70 text-gray-300 hover:bg-yellow-400 hover:text-gray-900 px-3 py-1 rounded-full cursor-pointer transition-colors search-tag"
+                        data-search="Water">Water</span>
+                    <span
+                        class="bg-gray-700/70 text-gray-300 hover:bg-yellow-400 hover:text-gray-900 px-3 py-1 rounded-full cursor-pointer transition-colors search-tag"
+                        data-search="Starters">Starters</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Pokémon Grid -->
-    <section class="bg-gray-900  p-2">
+    <section class="bg-gradient-to-b from-gray-900 to-gray-800 py-12 px-4">
         <div class="container mx-auto">
-            <!-- Search Bar -->
-            <div class="container mx-auto p-6">
-                <input type="text" id="searchInput" placeholder="Search Pokémon..."
-                    class="w-full p-3 border-2 border-gray-700 rounded-lg bg-gray-800 text-white focus:outline-none focus:border-yellow-400 transition-colors"
-                    oninput="filterPokemon()">
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-                @foreach ($pokemons as $pokemon)
-                    <div class="bg-gray-800 rounded-lg p-4 shadow-lg hover:shadow-xl transition-shadow ">
-                        <div class="text-center">
-                            <h3 class="text-xl font-bold text-yellow-400 mb-2">{{ ucfirst($pokemon->name) }}</h3>
-
-                            <!-- Pokémon Types -->
-                            <ul class="flex flex-wrap justify-center gap-2 mt-2 mb-4">
-                                @if ($pokemon->pokeType && $pokemon->pokeType->firstType)
-                                    <li class="pokemon-type text-white px-3 py-1 rounded-lg"
-                                        data-type="{{ strtolower($pokemon->pokeType->firstType->name) }}">
-                                        {{ ucfirst($pokemon->pokeType->firstType->name) }}
-                                    </li>
-                                @endif
-                                @if ($pokemon->pokeType && $pokemon->pokeType->secondType)
-                                    <li class="pokemon-type text-white px-3 py-1 rounded-lg"
-                                        data-type="{{ strtolower($pokemon->pokeType->secondType->name) }}">
-                                        {{ ucfirst($pokemon->pokeType->secondType->name) }}
-                                    </li>
-                                @endif
-                            </ul>
-
-                            <!-- Pokémon Image -->
-                            <div class="flex border-2 border-gray-700 rounded-lg p-2 mx-auto h-40 justify-center items-center">
-                                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{{ $pokemon->id }}.gif"
-                                    alt="{{ $pokemon->name }}" class="mx-auto h-24 w-24 animate-floating"
-                                    onerror="this.onerror=null; this.src='{{ $pokemon->image }}';" loading="lazy">
-                            </div>
-
-                            <!-- Pokémon Details -->
-                            <p class="text-md mt-2"><strong>Height:</strong> {{ $pokemon->height }} m</p>
-                            <p class="text-md"><strong>Weight:</strong> {{ $pokemon->weight }} kg</p>
-
-                            <!-- Pokémon Abilities -->
-                            <p class="text-md font-bold mt-2">Abilities:</p>
-                            <div class="flex space-x-2 overflow-x-auto max-w-xs p-2 scrollbar-hide items-center">
-                                @foreach ($pokemon->abilities as $ability)
-                                    <div class="bg-gray-700 text-white px-2 py-1 rounded-lg text-sm whitespace-nowrap">
-                                        {{ ucfirst($ability->name) }}
-                                    </div>
-                                @endforeach
-                            </div>
-
-                            <!-- Price and Buy Button -->
-                            <p class="text-xl font-bold text-yellow-400 mt-3">$ {{ number_format($pokemon->price, 2) }}</p>
-                            @if ($pokemon->quantity_available > 0)
-
-                                <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
-                                    class=" bg-red-600 text-white px-5 py-2 text-lg font-bold border-4 border-black rounded-lg shadow-md hover:bg-red-800 
-                                                                            transition-transform transform hover:scale-105 active:scale-95 duration-200 mt-2 block">
-                                    Buy Now
-                                </a>
-                            @else
-                                <p class="text-lg font-bold text-red-400 mt-2">Out of Stock</p>
-                            @endif
-                        </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                @if($pokemons->isEmpty())
+                    <div class="col-span-full py-16 text-center">
+                        <div class="text-6xl mb-4">😕</div>
+                        <h3 class="text-2xl font-bold text-yellow-400 mb-2">No Pokémon Found</h3>
+                        <p class="text-gray-400">Try a different search term or filter</p>
+                        <a href="{{ route('pokemons.index') }}"
+                            class="mt-4 inline-block bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition">
+                            Clear Search
+                        </a>
                     </div>
-                @endforeach
+                @else
+                    @foreach ($pokemons as $pokemon)
+                        <div class="group">
+                            <div
+                                class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-2xl p-5 shadow-xl hover:shadow-2xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                                <!-- Pokémon Card Background Texture -->
+                                <div
+                                    class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1IiBoZWlnaHQ9IjUiPgo8cmVjdCB3aWR0aD0iNSIgaGVpZ2h0PSI1IiBmaWxsPSIjMjIyIj48L3JlY3Q+CjxwYXRoIGQ9Ik0wIDVMNSAwWk02IDRMNCA2Wk0tMSAxTDEgLTFaIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMSI+PC9wYXRoPgo8L3N2Zz4=')] opacity-10">
+                                </div>
+
+                                <!-- Pokémon Number Badge -->
+                                <div
+                                    class="absolute top-3 right-3 bg-gray-900/80 text-yellow-400 text-xs font-bold py-1 px-2 rounded-full backdrop-blur-sm">
+                                    #{{ str_pad($pokemon->id, 3, '0', STR_PAD_LEFT) }}
+                                </div>
+
+                                <!-- Pokémon Image Container -->
+                                <div
+                                    class="relative mx-auto mb-3 w-full aspect-square flex items-center justify-center bg-gradient-to-br from-gray-700/50 to-gray-800/50 rounded-xl overflow-hidden group-hover:from-gray-700/80 group-hover:to-gray-700/30 transition-all duration-300">
+                                    <!-- Subtle Pokeball Background -->
+                                    <div class="absolute inset-0 opacity-10 flex items-center justify-center">
+                                        <div class="w-3/4 h-3/4 border-[8px] border-gray-500/30 rounded-full flex items-center">
+                                            <div class="w-full h-1/2 border-b-[8px] border-gray-500/30"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Pokémon Image -->
+                                    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{{ $pokemon->id }}.gif"
+                                        alt="{{ $pokemon->name }}"
+                                        class="h-24 w-24 z-10 transform group-hover:scale-110 transition-transform duration-500 animate-floating"
+                                        onerror="this.onerror=null; this.src='{{ $pokemon->image }}';" loading="lazy">
+                                </div>
+
+                                <!-- Pokémon Name -->
+                                <h3
+                                    class="text-xl font-bold text-center text-white group-hover:text-yellow-300 transition-colors mb-3">
+                                    {{ ucfirst($pokemon->name) }}
+                                </h3>
+
+                                <!-- Pokémon Types -->
+                                <div class="flex justify-center gap-2 mb-4">
+                                    @if ($pokemon->pokeType && $pokemon->pokeType->firstType)
+                                        <span class="pokemon-type text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm"
+                                            data-type="{{ strtolower($pokemon->pokeType->firstType->name) }}">
+                                            {{ ucfirst($pokemon->pokeType->firstType->name) }}
+                                        </span>
+                                    @endif
+                                    @if ($pokemon->pokeType && $pokemon->pokeType->secondType)
+                                        <span class="pokemon-type text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm"
+                                            data-type="{{ strtolower($pokemon->pokeType->secondType->name) }}">
+                                            {{ ucfirst($pokemon->pokeType->secondType->name) }}
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <!-- Pokémon Stats (compact design) -->
+                                <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-gray-300 mb-4">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-ruler-vertical text-yellow-400 mr-2 w-4"></i>
+                                        <span>{{ $pokemon->height }} m</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-weight text-yellow-400 mr-2 w-4"></i>
+                                        <span>{{ $pokemon->weight }} kg</span>
+                                    </div>
+                                </div>
+
+                                <!-- Pokémon Abilities -->
+                                <div class="mb-5">
+                                    <p class="text-xs uppercase tracking-wide font-semibold text-gray-400 mb-2">Abilities</p>
+                                    <div class="flex flex-wrap gap-1">
+                                        @foreach ($pokemon->abilities as $ability)
+                                            <div class="bg-gray-700/60 text-gray-300 text-xs px-2 py-1 rounded-md">
+                                                {{ ucfirst($ability->name) }}
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                <!-- Price and Buy Button -->
+                                <div class="mt-auto">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <p class="text-xl font-bold text-yellow-400">$ {{ number_format($pokemon->price, 2) }}</p>
+                                        @if ($pokemon->quantity_available > 0)
+                                            <span class="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">
+                                                In Stock
+                                            </span>
+                                        @else
+                                            <span class="text-xs bg-red-500/20 text-red-400 px-2 py-1 rounded-full">
+                                                Sold Out
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if ($pokemon->quantity_available > 0)
+                                        <a href="{{ route('pokemon.show', ['id' => $pokemon->id, 'q' => $search]) }}"
+                                            class="relative w-full inline-flex items-center justify-center overflow-hidden text-sm font-medium text-white rounded-lg group bg-gradient-to-br from-red-600 to-red-500 group-hover:from-red-500 group-hover:to-red-600 hover:text-white focus:ring-4 focus:outline-none focus:ring-red-300/50 shadow-lg py-3 transition-all">
+                                            <span
+                                                class="relative px-5 py-1 transition-all ease-in duration-200 bg-gray-900/30 rounded-md group-hover:bg-opacity-0">
+                                                <i class="fas fa-shopping-cart mr-2"></i> Buy Now
+                                            </span>
+                                        </a>
+                                    @else
+                                        <button disabled
+                                            class="w-full bg-gray-700 text-gray-400 px-5 py-3 rounded-lg cursor-not-allowed">
+                                            Out of Stock
+                                        </button>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                @endif
             </div>
         </div>
     </section>
 
-    <!-- Pagination -->
-    <div class="container mx-auto py-8">
-        <div class="flex justify-center">
-            {{ $pokemons->onEachSide(1)->links('vendor.pagination.tailwind') }}
+
+    <!-- Enhanced Pagination -->
+    <div class="bg-gray-800 py-10">
+        <div class="container mx-auto">
+            <div class="flex justify-center">
+                {{ $pokemons->onEachSide(1)->links('vendor.pagination.tailwind') }}
+            </div>
         </div>
     </div>
-
-
 @endsection

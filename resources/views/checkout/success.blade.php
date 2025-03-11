@@ -1,48 +1,114 @@
 @extends('layouts.app')
 
-@section('title', 'Success - PokéBay')
+@section('title', 'Order Confirmed - PokéBay')
 
 @section('content')
     <!-- Order Confirmation -->
-    <div class="container mx-auto text-center p-6">
-        <h2 class="text-2xl font-bold text-green-400">Your order has been placed successfully!</h2>
+    <div class="container mx-auto p-6 max-w-4xl">
+        <!-- Success Card -->
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="relative bg-gradient-to-r from-indigo-600 to-purple-700 p-8 text-center">
+                <!-- Checkmark Icon -->
+                <svg class="w-16 h-16 mx-auto mb-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <h2 class="text-3xl font-bold text-white mb-1">Order Confirmed!</h2>
+                <p class="text-indigo-100 text-lg">Your Pokémon are on their way to you</p>
 
-        <div class="bg-gray-700 shadow-lg rounded-lg p-6 mt-6 border-2 border-gray-600">
-            <h3 class="text-xl font-semibold text-yellow-400">Order Details</h3>
-            <p class="text-gray-300">Order ID: {{ $order->id }}</p>
-            <p class="text-gray-300">Order Date: {{ $order->created_at->format('d M Y, h:i A') }}</p>
+                <!-- Decorative Pokéballs -->
+                <div class="absolute -bottom-3 left-0 w-full flex justify-center">
+                    <div class="flex space-x-4">
+                        @foreach(range(1, 5) as $i)
+                            <div
+                                class="w-6 h-6 rounded-full bg-white border-2 border-gray-800 flex items-center justify-center">
+                                <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
 
-            <table class="w-full mt-4 border-collapse border border-gray-500">
-                <thead>
-                    <tr class="bg-gray-600 text-yellow-300">
-                        <th class="p-2 border">Pokémon</th>
-                        <th class="p-2 border">Price</th>
-                        <th class="p-2 border">Quantity</th>
-                        <th class="p-2 border">Total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($order->orderItems as $item)
-                        <tr class="border bg-gray-800 text-white">
-                            <td class="p-2 border">{{ $item->pokemon->name ?? 'N/A' }}</td>
-                            <td class="p-2 border">${{ number_format($item->price, 2) }}</td>
-                            <td class="p-2 border">{{ $item->quantity }}</td>
-                            <td class="p-2 border font-bold text-green-400">
-                                ${{ number_format($item->price * $item->quantity, 2) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+            <!-- Order Info -->
+            <div class="p-6 md:p-8">
+                <!-- Order ID and Date -->
+                <div class="flex flex-col md:flex-row justify-between items-start mb-6 bg-gray-800 rounded-xl p-4">
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-300">Order ID</h3>
+                        <p class="text-2xl font-mono text-yellow-400">#{{ $order->id }}</p>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <h3 class="text-lg font-medium text-gray-300">Date</h3>
+                        <p class="text-xl text-white">{{ $order->created_at->format('d M Y, h:i A') }}</p>
+                    </div>
+                </div>
 
-            <p class="text-lg font-bold mt-4">Grand Total:
-                <span class="text-green-500">${{ number_format($order->total_price, 2) }}</span>
-            </p>
+                <!-- Order Items -->
+                <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd"
+                            d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                    Your Pokémon
+                </h3>
+
+                <!-- Order Items Table -->
+                <div class="overflow-x-auto rounded-xl">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gradient-to-r from-indigo-800 to-purple-800 text-white text-left">
+                                <th class="p-4 rounded-tl-xl">Pokémon</th>
+                                <th class="p-4 text-right">Price</th>
+                                <th class="p-4 text-center">Qty</th>
+                                <th class="p-4 text-right rounded-tr-xl">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-700">
+                            @foreach ($order->orderItems as $item)
+                                <tr class="text-gray-200 hover:bg-gray-700 transition-colors">
+                                    <td class="p-4 flex items-center">
+                                        <div
+                                            class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 mr-3 flex items-center justify-center">
+                                            {{ strtoupper(substr($item->pokemon->name ?? 'P', 0, 1)) }}
+                                        </div>
+                                        <span class="font-medium">{{ $item->pokemon->name ?? 'Unknown Pokémon' }}</span>
+                                    </td>
+                                    <td class="p-4 text-right">${{ number_format($item->price, 2) }}</td>
+                                    <td class="p-4 text-center">
+                                        <span class="px-3 py-1 bg-gray-700 rounded-full">{{ $item->quantity }}</span>
+                                    </td>
+                                    <td class="p-4 text-right font-bold text-green-400">
+                                        ${{ number_format($item->price * $item->quantity, 2) }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Grand Total -->
+                <div class="mt-6 p-4 bg-gray-800 rounded-xl flex justify-between items-center">
+                    <span class="text-xl font-semibold text-white">Grand Total</span>
+                    <span class="text-2xl font-bold text-green-400">${{ number_format($order->total_price, 2) }}</span>
+                </div>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="p-6 bg-gray-900 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <!-- Continue Shopping Button -->
+                <a href="{{ route('pokemons.index') }}"
+                    class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium rounded-xl flex items-center justify-center transition-all duration-200 transform hover:scale-105 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:outline-none">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Continue Shopping
+                </a>
+            </div>
         </div>
-
-        <a href="{{ route('pokemons.index') }}"
-            class="mt-6 inline-block px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-500 text-white text-lg font-bold border-4 border-black rounded-lg shadow-md hover:from-blue-700 hover:to-purple-600 transition-transform transform hover:scale-105">
-            <i class="fas fa-arrow-left"></i> Back to Pokémon List
-        </a>
     </div>
-
 @endsection
