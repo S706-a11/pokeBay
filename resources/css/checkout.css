@@ -1,0 +1,92 @@
+.fade-in {
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+.slide-in {
+    animation: slideIn 0.5s ease-out;
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+.float {
+    animation: float 3s ease-in-out infinite;
+}
+
+.hover-scale {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-scale:hover {
+    transform: scale(1.03);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+}
+
+.order-item {
+    transition: all 0.3s ease;
+}
+
+.order-item:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    background: linear-gradient(to right, #374151, #1F2937);
+}
+
+.pokemon-image {
+    transition: transform 0.5s ease;
+}
+
+.order-item:hover .pokemon-image {
+    transform: scale(1.15) rotate(5deg);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+.shake-button {
+    animation: shake 5s cubic-bezier(.36,.07,.19,.97) infinite;
+    animation-delay: 3s;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+}
+
+@keyframes shake {
+    0%, 98%, 100% { transform: translate3d(0, 0, 0); }
+    99% { transform: translate3d(-1px, 0, 0); }
+    99.2% { transform: translate3d(2px, 0, 0); }
+    99.4% { transform: translate3d(-4px, 0, 0); }
+    99.6% { transform: translate3d(4px, 0, 0); }
+    99.8% { transform: translate3d(-2px, 0, 0); }
+}
+
+.bg-mesh-gradient {
+    background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
+    background-size: 400% 400%;
+    animation: gradient 15s ease infinite;
+}
+
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
