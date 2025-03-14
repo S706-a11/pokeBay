@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PokemonController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PromotionController;
 
 Route::get('/', [HomeController::class, 'home'])->name('home');
 Route::get('/load-more-pokemons', [HomeController::class, 'loadMore'])->name('load.more.pokemons');
@@ -17,7 +19,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::get('/cart', [CartController::class, 'viewCart'])->name('cart.view');
+    Route::get('/cart', [CartController::class, 'viewCart'])->name('cart.index');
 });
 
 
@@ -29,7 +31,6 @@ Route::get('/search-pokemons', [PokemonController::class, 'search']);
 Route::get('/stats-pokemons/{id}', [PokemonController::class, 'stats']);
 
 // Cart Routes
-Route::get('/cart', [CartController::class, 'viewCart'])->name('cart.index');
 Route::post('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
 Route::post('/cart/update/{id}', [CartController::class, 'updateCart'])->name('cart.update');
 Route::post('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');
@@ -42,7 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout/process', [CheckoutController::class, 'processCheckout'])->name('checkout.process');
 
     // Display the order receipt (success page)
-    Route::get('/order/{orderId}/receipt', [CheckoutController::class, 'success'])
+    Route::get('/order/{orderId}/receipt', [OrderController::class, 'showOrderSuccess'])
         ->name('checkout.success')
         ->where('orderId', '[0-9]+'); // Ensure orderId is numeric
 });
@@ -75,6 +76,13 @@ Route::middleware('auth')->group(function () {
 
 });
 
+// Promotion Routes
+Route::middleware('auth')->group(function () {
+    Route::post('/cart/apply-promo', [CartController::class, 'applyPromo'])->name('cart.apply-promo');
+
+    Route::post('/promotions/collect/{code}', [PromotionController::class, 'collectPromotionCode'])
+        ->name('promotions.collect');
+});
 
 
 

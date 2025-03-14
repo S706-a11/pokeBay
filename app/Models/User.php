@@ -50,4 +50,13 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserPokemon::class);
     }
+    public function promotionUsages()
+    {
+        return $this->hasMany(PromotionUsage::class);
+    }
+
+    public function promotions()
+    {
+        return $this->belongsToMany(Promotion::class, 'user_promotions')->withTimestamps();
+    }
 }
