@@ -115,7 +115,7 @@ class PokemonController extends Controller
     public function show($id, Request $request)
     {
         // Fetch the current Pokémon with stats, types, and abilities
-        $pokemon = Pokemon::with(['pokeType.firstType', 'pokeType.secondType', 'abilities', 'stats'])
+        $pokemon = Pokemon::with(['pokeType.firstType', 'pokeType.secondType', 'abilities', 'stats','reviews.user'])
             ->findOrFail($id);
 
         // Get the search query from the request

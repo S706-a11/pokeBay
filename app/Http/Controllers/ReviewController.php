@@ -10,80 +10,69 @@ use Illuminate\Support\Facades\Auth;
 class ReviewController extends Controller
 {
     /**
-     * Display a listing of reviews.
+     * Store a newly created review directly from the Pokémon page.
      */
-    public function index()
-    {
-        $reviews = Review::with('user', 'pokemon')->get();
-        return response()->json($reviews);
-    }
-
-    /**
-     * Store a newly created review.
-     */
-    public function store(Request $request)
+    public function storeFromPokemonPage(Request $request, $pokemonId)
     {
         $request->validate([
-            'pokemon_id' => 'required|exists:pokemons,id',
             'content' => 'required|string',
             'rating' => 'required|integer|min:1|max:10',
         ]);
 
         $review = Review::create([
-            'user_id' => Auth::id(),  // Get logged-in user
-            'pokemon_id' => $request->pokemon_id,
+            'user_id' => Auth::id(),
+            'pokemon_id' => $pokemonId,
             'content' => $request->content,
             'rating' => $request->rating,
         ]);
 
-        return response()->json($review, 201);
+        return redirect()->route('pokemon.show', $pokemonId)
+            ->with('success', 'Your review has been added!');
     }
 
     /**
-     * Display the specified review.
+     * Update a review directly from the Pokémon page.
      */
-    public function show($id)
+    public function updateFromPokemonPage(Request $request, $pokemonId, $reviewId)
     {
-        $review = Review::with('user', 'pokemon')->findOrFail($id);
-        return response()->json($review);
-    }
-
-    /**
-     * Update the specified review.
-     */
-    public function update(Request $request, $id)
-    {
-        $review = Review::findOrFail($id);
+        $review = Review::findOrFail($reviewId);
 
         // Ensure only the owner can edit
         if ($review->user_id !== Auth::id()) {
-            return response()->json(['error' => 'Unauthorized'], 403);
+            return redirect()->route('pokemon.show', $pokemonId)
+                ->with('error', 'You are not authorized to edit this review.');
         }
 
         $request->validate([
-            'content' => 'sometimes|string',
-            'rating' => 'sometimes|integer|min:1|max:10',
+            'content' => 'required|string',
+            'rating' => 'required|integer|min:1|max:10',
         ]);
 
-        $review->update($request->only(['content', 'rating']));
+        $review->update([
+            'content' => $request->content,
+            'rating' => $request->rating,
+        ]);
 
-        return response()->json($review);
+        return redirect()->route('pokemon.show', $pokemonId)
+            ->with('success', 'Your review has been updated!');
     }
 
     /**
-     * Remove the specified review.
+     * Delete a review directly from the Pokémon page.
      */
-    public function destroy($id)
+    public function destroyFromPokemonPage($pokemonId, $reviewId)
     {
-        $review = Review::findOrFail($id);
+        $review = Review::findOrFail($reviewId);
 
         // Ensure only the owner can delete
         if ($review->user_id !== Auth::id()) {
-            return response()->json(['error' => 'Unauthorized'], 403);
+            return redirect()->route('pokemon.show', $pokemonId)
+                ->with('error', 'You are not authorized to delete this review.');
         }
 
         $review->delete();
 
-        return response()->json(['message' => 'Review deleted successfully']);
+        return redirect()->route('pokemon.show', $pokemonId)
+            ->with('success', 'Your review has been deleted.');
     }
 }
