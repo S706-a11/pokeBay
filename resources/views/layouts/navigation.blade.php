@@ -81,13 +81,6 @@
                                     <span class="text-gray-300 group-hover:text-white">My Pokémon</span>
                                 </a>
                             </li>
-                            <li>
-                                <a href="{{ route('reviews.index') }}"
-                                    class="flex items-center px-4 py-3 hover:bg-gray-700 group transition-colors">
-                                    <i class="fas fa-star w-5 text-yellow-400 group-hover:text-yellow-300 mr-3"></i>
-                                    <span class="text-gray-300 group-hover:text-white">Reviews</span>
-                                </a>
-                            </li>
                         </ul>
                         <div class="py-1">
                             <form method="POST" action="{{ route('logout') }}">

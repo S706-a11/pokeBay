@@ -16,6 +16,6 @@ class Review extends Model
 
     public function pokemon()
     {
-        return $this->hasMany(Pokemon::class);
+        return $this->belongsTo(Pokemon::class);
     }
 }
