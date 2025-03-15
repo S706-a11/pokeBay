@@ -102,9 +102,8 @@
 
                     <!-- Promo Code Form -->
                     <form id="apply-promo-form" action="{{ route('cart.apply-promo') }}" method="POST">
-                        <input type="hidden" name="promo_code" id="promo">
-
                         @csrf
+                        <input type="hidden" name="promo_code" id="promo">
                         <div class="group hover-scale">
                             <label for="promo" class="block text-sm font-medium text-gray-300 mb-2">Have a promo code?</label>
                             <!-- Promo Code Popup Trigger Button -->
@@ -112,6 +111,14 @@
                                 class="bg-gradient-to-r from-yellow-400 to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-gray-900 font-bold px-4 py-2 rounded-lg transition duration-300 transform hover:scale-105">
                                 Use Collected Promo Code
                             </button>
+                            <div class="mt-4">
+                                <span class="text-white">Applied Promo Code: </span>
+                                <span id="applied-promo"
+                                    class="bg-yellow-400 text-gray-900 font-bold px-3 py-1 rounded-lg {{ isset($appliedPromotion) ? '' : 'hidden' }}">
+                                    {{ $appliedPromotion['code'] ?? '' }}
+                                </span>
+                            </div>
+
 
                             <!-- Promo Code Popup -->
                             <div id="promo-code-popup"

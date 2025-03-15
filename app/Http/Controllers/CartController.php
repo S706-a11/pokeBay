@@ -117,46 +117,93 @@ class CartController extends Controller
         return back()->with('success', 'Cart updated.');
     }
 
-    public function viewCart()
+
+    public function index(Request $request)
     {
-        $user = Auth::user();
+        $user = $request->user();
+        $cartItems = $user->cart->cartItems()->with(['pokemon.pokeType.firstType', 'pokemon.pokeType.secondType', 'ability', 'pokemon.specialPokemon'])->get();
 
-        if (!$user) {
-            return redirect()->route('login')->with('error', 'Please log in to view your cart.');
+        // Get the subtotal
+        $cartTotal = $cartItems->sum(function ($item) {
+            return $item->pokemon->price * $item->quantity;
+        });
+
+        // Get discount if any promo was applied
+        $appliedPromotion = session('applied_promotion');
+        $discountAmount = $appliedPromotion['discount_amount'] ?? 0;
+
+        // Get all collected promo codes
+        $collectedPromoCodes = collect();
+
+        if ($cartItems->isNotEmpty()) {
+            // Get user collected promotions
+            $userPromotions = $user->promotions()
+                ->where('active', true)
+                ->where('starts_at', '<=', now())
+                ->where('expires_at', '>=', now())
+                ->where(function ($query) {
+                    $query->where('usage_limit', 0)
+                        ->orWhereRaw('times_used < usage_limit');
+                })
+                ->with('conditions')
+                ->get();
+
+            // Filter promotions applicable to cart items
+            foreach ($userPromotions as $promotion) {
+                $conditions = $promotion->conditions;
+
+                // If no conditions, the promotion applies to all Pokémon
+                if ($conditions->isEmpty()) {
+                    $collectedPromoCodes->push($promotion);
+                    continue;
+                }
+
+                // Check if any Pokémon in cart meets any condition
+                $applicable = false;
+                foreach ($cartItems as $cartItem) {
+                    $pokemon = $cartItem->pokemon;
+
+                    // Check if Pokemon meets any of the conditions
+                    foreach ($conditions as $condition) {
+                        $conditionType = $condition->condition_type;
+                        $conditionValue = $condition->condition_value;
+
+                        if ($conditionType === 'pokemon_type') {
+                            // Check if Pokemon has this type
+                            $firstTypeName = $pokemon->pokeType->firstType->name ?? null;
+                            $secondTypeName = $pokemon->pokeType->secondType->name ?? null;
+
+                            if ($firstTypeName === $conditionValue || $secondTypeName === $conditionValue) {
+                                $applicable = true;
+                                break 2; // Break both loops
+                            }
+                        } elseif (in_array($conditionType, ['is_legendary', 'is_mythical', 'is_mega', 'is_gigantamax'])) {
+                            // Check special attributes
+                            $specialPokemon = $pokemon->specialPokemon;
+                            if ($specialPokemon) {
+                                $attribute = str_replace('is_', '', $conditionType);
+                                if ($specialPokemon->{$attribute} == ($conditionValue === 'true')) {
+                                    $applicable = true;
+                                    break 2; // Break both loops
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if ($applicable) {
+                    $collectedPromoCodes->push($promotion);
+                }
+            }
         }
-
-        $cart = $this->getUserCart($user);
-
-        if (!$cart) {
-            return view('cart.index', ['cartItems' => []]);
-        }
-
-        $cartItems = $this->getCartItems($cart);
-
-        // Check and adjust stock quantities
-        $stockUpdates = $this->checkAndAdjustStockQuantities($cartItems);
-
-        // Store stock updates in the session
-        if (!empty($stockUpdates)) {
-            session()->flash('stockUpdates', $stockUpdates);
-        }
-
-        // Calculate cart total and discount
-        $cartTotal = $this->calculateCartTotal($cartItems);
-        $discountAmount = $this->getDiscountAmount($user);
-
-        // Fetch user's collected promo codes
-        $collectedPromoCodes = $user->promotions()
-            ->where('active', true)
-            ->where('starts_at', '<=', now())
-            ->where('expires_at', '>=', now())
-            ->get();
 
         return view('cart.index', [
             'cartItems' => $cartItems,
             'cartTotal' => $cartTotal,
             'discountAmount' => $discountAmount,
+            'finalTotal' => $cartTotal - $discountAmount,
             'collectedPromoCodes' => $collectedPromoCodes,
+            'appliedPromotion' => $appliedPromotion,
         ]);
     }
 
@@ -259,27 +306,41 @@ class CartController extends Controller
             ->first();
 
         if (!$promotion) {
-            return redirect()->back()->with('error', 'Invalid or expired promotion code.');
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired promotion code.'
+            ], 400);
         }
 
         // Check if the user has collected this code
         if (!$user->promotions()->where('promotion_id', $promotion->id)->exists()) {
-            return redirect()->back()->with('error', 'You must collect this promotion code before using it.');
+            return response()->json([
+                'success' => false,
+                'message' => 'You must collect this promotion code before using it.'
+            ], 400);
         }
 
         // Calculate the discount
-        $cartTotal = $user->cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity);
+        $cartItems = $user->cart->cartItems;
+        $cartTotal = $cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity);
         $discountAmount = $this->calculateDiscount($promotion, $cartTotal);
 
-        // Store the discount in the session
+        // Store the applied promotion in session
         session([
-            'discount' => [
+            'applied_promotion' => [
+                'id' => $promotion->id,
                 'code' => $promotion->code,
-                'amount' => $discountAmount,
+                'discount_amount' => $discountAmount
             ]
         ]);
 
-        return redirect()->back()->with('success', 'Promotion code applied successfully.');
+        // Return success response with JSON
+        return response()->json([
+            'success' => true,
+            'message' => 'Promotion code applied successfully!',
+            'discount_amount' => $discountAmount,
+            'new_total' => $cartTotal - $discountAmount
+        ]);
     }
 
     private function calculateDiscount($promotion, $cartTotal)
@@ -287,7 +348,7 @@ class CartController extends Controller
         if ($promotion->discount_type === 'percentage') {
             return $cartTotal * ($promotion->discount_value / 100);
         } else {
-            return $promotion->discount_value; // Fixed amount
+            return min($promotion->discount_value, $cartTotal); // Ensure discount doesn't exceed subtotal
         }
     }
 }

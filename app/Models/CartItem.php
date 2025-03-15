@@ -24,4 +24,5 @@ class CartItem extends Model
     {
         return $this->belongsTo(Ability::class, 'ability_id');
     }
+  
 }
