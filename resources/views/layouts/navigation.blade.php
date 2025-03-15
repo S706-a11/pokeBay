@@ -50,6 +50,7 @@
                     <!-- Dropdown Toggle Button -->
                     <button @click="open = !open" @keydown.escape.window="open = false"
                         class="flex items-center space-x-1 text-gray-300 hover:text-yellow-400 transition-all duration-300 focus:outline-none group">
+                        
                         <div class="w-8 h-8 bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full flex items-center justify-center overflow-hidden border-2 border-transparent group-hover:border-yellow-300 transition-all duration-300 shadow-md">
                             <i class="fas fa-user text-gray-900"></i>
                         </div>
