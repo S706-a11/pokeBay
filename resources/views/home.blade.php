@@ -8,15 +8,13 @@
         @vite('resources/css/homeAnimation.css')
         @vite('resources/js/scrollPoke.js')
     </head>
-
+    
     <!-- Hero Section -->
     <section class="bg-gradient-to-r from-gray-900 to-gray-800 py-32 relative overflow-hidden">
         <!-- Animated Background -->
         <div class="absolute inset-0 w-full h-full opacity-10 animate-move-background bg-repeat bg-[length:400px_400px]"
             style="background-image: url('{{ asset('images/pokeball-pattern1.svg') }}');">
         </div>
-
-
         <div class="container mx-auto text-center relative z-10">
             <h1 class="text-6xl font-bold mb-6 text-white animate-fade-in-down">
                 Welcome to <span class="text-yellow-400">PokeBay</span>

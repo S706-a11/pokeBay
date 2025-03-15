@@ -20,6 +20,13 @@ return new class extends Migration {
                 $table->dropColumn('secondary_type_id');
             }
         });
+        
+        Schema::create('customers', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->timestamps();
+        });
+        
     }
 
     public function down(): void
