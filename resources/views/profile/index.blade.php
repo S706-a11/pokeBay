@@ -100,20 +100,34 @@
             <h2 class="text-3xl font-bold text-yellow-400 mb-6 text-center">My Profile</h2>
 
             <div class="flex flex-col md:flex-row items-center gap-6">
+                <img src="{{ auth()->user()->profile_photo_url }}" alt="{{ auth()->user()->name }}"
+                    class="w-48 h-48 object-cover rounded-full p-1 border-4 border-yellow-400">
                 <div class="flex items-center gap-4">
-                    <img src="{{ auth()->user()->profile_photo_url }}" alt="{{ auth()->user()->name }}"
-                        class="w-24 h-24 object-cover rounded-full p-1 border-4 border-yellow-400">
-                    <div>
-                        <div>
-                            <div>
-                                <label for="first_name"
-                                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
-                                <input type="text" id="first_name"
+                    <div class = "w-full flex flex-col">
+                        <div class = "w-full">
+                            <div class= "w-full">   
+                                <label for="name"
+                                    class="block mb-2 text-md font-medium text-gray-900 dark:text-white">Name</label>
+                                <input type="text" id="name"
                                     class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                                    placeholder="John" required />
+                                    placeholder="Name" required />
                             </div>
                         </div>
-                        <div class="text-lg text-green-400 font-semibold">{{ auth()->user()->email }}</div>
+                        <div class = "w-full">
+                            <div class = "w-full">
+                                <label for="email"
+                                    class="block mb-2 text-md font-medium text-gray-900 dark:text-white">Email</label>
+                                <input type="email" id="email"
+                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                    placeholder="{{ auth()->user()->email }}" required />
+                            </div>
+                        <!-- summit changes -->
+                        <div class="mt-6">
+                            <button
+                                class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 font-bold py-3 px-8 rounded-lg shadow-lg hover:from-yellow-500 hover:to-yellow-700 transition-transform transform hover:scale-105 animate-fade-in-up animate-delay-400">
+                                Save Changes
+                            </button>
+                        </div>
 
                     </div>
 

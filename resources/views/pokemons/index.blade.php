@@ -96,7 +96,7 @@
 
                                 <!-- Pokémon Number Badge -->
                                 <div
-                                    class="absolute top-3 right-3 bg-gray-900/80 text-yellow-400 text-xs font-bold py-1 px-2 rounded-full backdrop-blur-sm">
+                                    class="absolute top-3 right-3 bg-gray-900/80 text-yellow-400 text-xs font-bold py-1 px-2 rounded-full backdrop-blur-sm z-50">
                                     #{{ str_pad($pokemon->id, 3, '0', STR_PAD_LEFT) }}
                                 </div>
 
