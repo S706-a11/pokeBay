@@ -52,12 +52,18 @@ Route::middleware('auth')->group(function () {
 Route::get('/my-pokemon', [UserController::class, 'myPokemon'])->name('user.pokemon');
 Route::delete('/my-pokemon/{id}', [UserController::class, 'deletePokemon'])->name('user.pokemon.delete');
 
-// User review Routes
-Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
-Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
-Route::get('/reviews/{id}', [ReviewController::class, 'show'])->name('reviews.show');
-Route::put('/reviews/{id}', [ReviewController::class, 'update'])->name('reviews.update');
-Route::delete('/reviews/{id}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+// Pokemon Review routes
+Route::post('/pokemon/{pokemon}/reviews', [ReviewController::class, 'storeFromPokemonPage'])
+    ->name('pokemon.review.store')
+    ->middleware('auth');
+
+Route::put('/pokemon/{pokemon}/reviews/{review}', [ReviewController::class, 'updateFromPokemonPage'])
+    ->name('pokemon.review.update')
+    ->middleware('auth');
+
+Route::delete('/pokemon/{pokemon}/reviews/{review}', [ReviewController::class, 'destroyFromPokemonPage'])
+    ->name('pokemon.review.destroy')
+    ->middleware('auth');
 
 // User profile Routes
 Route::middleware('auth')->group(function () {

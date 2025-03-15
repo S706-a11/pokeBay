@@ -52,4 +52,9 @@ class Pokemon extends Model
     {
         return $this->hasMany(UserPokemon::class);
     }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
 }
