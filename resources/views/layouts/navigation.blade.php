@@ -19,14 +19,15 @@
         </a>
 
         <!-- Right Side Elements -->
-        <div class="flex items-center space-x-8">
-            @auth
+
+            <div class="flex items-center space-x-5">
+                @auth
                 <!-- Search Button -->
-<a href="{{ route('pokemons.index') }}" class="relative text-gray-300 hover:text-yellow-400 transition-all duration-300 focus:outline-none group">
-    <i class="fas fa-search text-xl"></i>
-    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
-</a>
-                
+                <a href="{{ route('pokemons.index') }}" class="relative text-gray-300 hover:text-yellow-400 transition-all duration-300 focus:outline-none group">
+                    <i class="fas fa-search text-xl"></i>
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
+                </a>
+
                 <!-- Cart Button with Badge -->
                 <div class="relative group">
                     <a href="{{ route('cart.index') }}" class="relative text-gray-300 hover:text-yellow-400 transition-all duration-300 block">
@@ -109,5 +110,6 @@
                 </a>
             @endauth
         </div>
+
     </div>
 </nav>
