@@ -11,23 +11,19 @@
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </head>
 
-<body class="bg-gray-900 text-white">
+<body class="flex flex-col min-h-screen bg-gray-900 text-white">
 
-    <!-- Navbar -->
-    @include('layouts.navigation') <!-- Extracted Navbar -->
+    @include('layouts.navigation')
 
-    <!-- Main Content -->
-    <main>
-        @yield('content') <!-- Dynamic content section -->
+    <main class="flex-grow">
+        @yield('content')
     </main>
 
-    <!-- Footer -->
-    <footer class="text-center p-5 bg-gray-800 text-white mt-10">
+    <footer class="w-full text-center p-5 bg-gray-800 text-white mt-auto">
         <p class="text-lg font-bold">Gotta Catch 'Em All! |
             <a href="https://pokeapi.co/" target="_blank" class="text-yellow-400 hover:underline">PokéAPI</a>
         </p>
     </footer>
 
 </body>
-
 </html>

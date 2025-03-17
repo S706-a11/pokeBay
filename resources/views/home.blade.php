@@ -8,7 +8,7 @@
         @vite('resources/css/homeAnimation.css')
         @vite('resources/js/scrollPoke.js')
     </head>
-    
+
     <!-- Hero Section -->
     <section class="bg-gradient-to-r from-gray-900 to-gray-800 py-32 relative overflow-hidden">
         <!-- Animated Background -->
@@ -83,6 +83,4 @@
             </div>
         </div>
     </section>
-
-
 @endsection

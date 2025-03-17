@@ -200,7 +200,6 @@
         </div>
     </section>
 
-
     <!-- Enhanced Pagination -->
     <div class="bg-gray-800 py-10">
         <div class="container mx-auto">
