@@ -172,7 +172,7 @@
 
             <!-- Proceed Button -->
             <div class="container mx-auto mt-8 text-center slide-in" style="animation-delay: 0.4s;">
-                <form action="{{ route('checkout') }}" method="GET">
+                <form action="{{ route('checkout.index') }}" method="GET">
                     @foreach ($cartItems as $item)
                         <input type="hidden" name="ability_id[{{ $item->id }}]" value="{{ $item->ability_id }}">
                     @endforeach

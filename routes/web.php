@@ -37,7 +37,7 @@ Route::post('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->nam
 
 Route::middleware('auth')->group(function () {
     // Display the checkout page
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 
     // Process the checkout
     Route::post('/checkout/process', [CheckoutController::class, 'processCheckout'])->name('checkout.process');

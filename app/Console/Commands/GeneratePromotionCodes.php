@@ -7,6 +7,7 @@ use App\Models\Promotion;
 use App\Models\PromotionCondition;
 use Illuminate\Support\Str;
 
+
 class GeneratePromotionCodes extends Command
 {
     protected $signature = 'generate:promotion-codes 
