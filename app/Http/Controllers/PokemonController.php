@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Pokemon;
 use Illuminate\Http\Request;
+use App\Models\Promotion;
 use Illuminate\Support\Facades\Auth;
+
 
 class PokemonController extends Controller
 {
@@ -24,6 +26,44 @@ class PokemonController extends Controller
         // Start building the query with eager loading
         $query = Pokemon::with(['pokeType.firstType', 'pokeType.secondType', 'abilities']);
 
+
+
+        // Apply filters
+        $query = $this->applyFilters($query, $search, $types, $isLegendary, $isMythical, $isMega, $isGmax);
+
+        // Paginate the results
+        $pokemons = $query->paginate(20)->withQueryString();
+
+        // Fetch active promotions
+        $promotions = Promotion::where('active', true)
+            ->where('starts_at', '<=', now())
+            ->where('expires_at', '>=', now())
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Check if this is an AJAX request
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('pokemons.partials.pokemon-grid', compact('pokemons', 'search'))->render(),
+                'pagination' => view('vendor.pagination.tailwind', ['paginator' => $pokemons])->render(),
+            ]);
+        }
+
+        // Pass all filter parameters and promotions to the view for maintaining state
+        return view('pokemons.index', compact(
+            'pokemons',
+            'promotions',
+            'search',
+            'types',
+            'isLegendary',
+            'isMythical',
+            'isMega',
+            'isGmax'
+        ));
+    }
+
+    private function applyFilters($query, $search, $types, $isLegendary, $isMythical, $isMega, $isGmax)
+    {
         // Apply text search if provided
         if ($search) {
             $query = $this->applySearchFilters($query, $search);
@@ -57,27 +97,7 @@ class PokemonController extends Controller
             $query->where('name', 'LIKE', '%gmax%')->orWhere('name', 'LIKE', '%gigantamax%');
         }
 
-        // Paginate the results
-        $pokemons = $query->paginate(20)->withQueryString();
-
-        // Check if this is an AJAX request
-        if ($request->ajax()) {
-            return response()->json([
-                'html' => view('pokemons.partials.pokemon-grid', compact('pokemons', 'search'))->render(),
-                'pagination' => view('vendor.pagination.tailwind', ['paginator' => $pokemons])->render(),
-            ]);
-        }
-
-        // Pass all filter parameters to the view for maintaining state
-        return view('pokemons.index', compact(
-            'pokemons',
-            'search',
-            'types',
-            'isLegendary',
-            'isMythical',
-            'isMega',
-            'isGmax'
-        ));
+        return $query;
     }
 
     /**
@@ -116,7 +136,7 @@ class PokemonController extends Controller
     public function show($id, Request $request)
     {
         // Fetch the current Pokémon with stats, types, and abilities
-        $pokemon = Pokemon::with(['pokeType.firstType', 'pokeType.secondType', 'abilities', 'stats','reviews.user'])
+        $pokemon = Pokemon::with(['pokeType.firstType', 'pokeType.secondType', 'abilities', 'stats', 'reviews.user'])
             ->findOrFail($id);
 
         // Get the search query from the request

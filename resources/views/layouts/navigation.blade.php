@@ -77,6 +77,13 @@
                                 </a>
                             </li>
                             <li>
+                                <a href="{{ route('orders.index') }}"
+                                    class="flex items-center px-4 py-3 hover:bg-gray-700 group transition-colors">
+                                    <i class="fas fa-history w-5 text-yellow-400 group-hover:text-yellow-300 mr-3"></i>
+                                    <span class="text-gray-300 group-hover:text-white">History</span>
+                                </a>
+                            </li>
+                            <li>
                                 <a href="{{ route('user.pokemon') }}"
                                     class="flex items-center px-4 py-3 hover:bg-gray-700 group transition-colors">
                                     <i class="fas fa-dragon w-5 text-yellow-400 group-hover:text-yellow-300 mr-3"></i>

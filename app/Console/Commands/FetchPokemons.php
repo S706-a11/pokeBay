@@ -41,6 +41,7 @@ class FetchPokemons extends Command
         }
 
         $this->info("All Pokémon fetched and stored!");
+        $this->cleanupSpecialPokemons();
     }
 
     private function fetchAndStorePokemon($pokemonUrl)
@@ -53,7 +54,6 @@ class FetchPokemons extends Command
 
         $isLegendary = $speciesDetails['is_legendary'];
         $isMythical = $speciesDetails['is_mythical'];
-
 
         $imageUrl = $pokemonDetails['sprites']['front_default'];
 
@@ -72,40 +72,45 @@ class FetchPokemons extends Command
             $localSpritePath = "storage/$spriteFileName";
         }
 
-
         // for Ditto, we need to check if it's a Ditto
         $isDitto = strtolower($pokemonDetails['name']) === 'ditto';
-        // Check if the current Pokémon is a Mega or Gigantamax form
-        $isMegaForm = strpos($pokemonDetails['name'], '-mega') !== false;
-        $isGigantamaxForm = strpos($pokemonDetails['name'], '-gmax') !== false;
+        // Initialize flags
+        $isMegaForm = false;
+        $isGigantamaxForm = false;
+        $isMega = false;
+        $isGigantamax = false;
 
-        // Check for Gigantamax and Mega Evolution forms
-        $hasGigantamax = false;
-        $hasMegaEvolution = false;
+        // Check if the current Pokémon itself is a mega or gigantamax form
+        if (strpos($pokemonDetails['name'], '-mega') !== false) {
+            $isMegaForm = true;
+        } elseif (strpos($pokemonDetails['name'], '-gmax') !== false) {
+            $isGigantamaxForm = true;
+        }
 
-        foreach ($speciesDetails['varieties'] as $variety) {
-            $varietyName = $variety['pokemon']['name'];
+        // Check if any form of this species is Mega or Gigantamax
+        if (isset($speciesDetails['varieties'])) {
+            foreach ($speciesDetails['varieties'] as $variety) {
+                $varietyName = $variety['pokemon']['name'];
 
-            if (strpos($varietyName, '-gmax') !== false) {
-                $hasGigantamax = true;
-            }
-
-            if (strpos($varietyName, '-mega') !== false) {
-                $hasMegaEvolution = true;
+                // Check if this variety is different from the current Pokémon
+                if ($varietyName !== $pokemonDetails['name']) {
+                    if (strpos($varietyName, '-mega') !== false) {
+                        $isMega = true;  // Base form has Mega evolution available
+                    } elseif (strpos($varietyName, '-gmax') !== false) {
+                        $isGigantamax = true;  // Base form has Gigantamax form available
+                    }
+                }
             }
         }
 
-
-        // Only mark the base form as having Mega or Gigantamax if the special forms exist
-        if (!$isMegaForm && !$isGigantamaxForm) {
-            // This is the base form
-            // No need to reassign $hasMegaEvolution or $hasGigantamax; they are already set correctly
-        } else {
-            // This is a special form (Mega or Gigantamax), so the base form should not be marked
-            $hasMegaEvolution = false;
-            $hasGigantamax = false;
+        // If this is a mega or gigantamax form itself, it doesn't "have" these forms
+        if ($isMegaForm || $isGigantamaxForm) {
+            $isMega = false;
+            $isGigantamax = false;
         }
 
+        // Check if the Pokémon has any special attributes
+        $isSpecial = $isLegendary || $isMythical || $isGigantamax || $isMega;
 
         // Generate a reasonable price
         $basePrice = 10.00; // Base price for any Pokémon
@@ -140,7 +145,7 @@ class FetchPokemons extends Command
             $quantityAvailable = 1;
         }
 
-
+        // Create or update the Pokémon
         $pokemon = Pokemon::updateOrCreate(
             ['name' => $pokemonDetails['name']],
             [
@@ -153,15 +158,22 @@ class FetchPokemons extends Command
             ]
         );
 
-        SpecialPokemon::updateOrCreate(
-            ['pokemon_id' => $pokemon->id], // Use 'pokemon_id' as the unique identifier
-            [
-                'is_legendary' => $isLegendary,
-                'is_mythical' => $isMythical,
-                'has_gigantamax' => $hasGigantamax,
-                'has_mega_evolution' => $hasMegaEvolution,
-            ]
-        );
+        // Only create special Pokémon entry if it's special
+        if ($isSpecial) {
+            // Create or update special Pokémon attributes
+            SpecialPokemon::updateOrCreate(
+                ['pokemon_id' => $pokemon->id],
+                [
+                    'is_legendary' => $isLegendary,
+                    'is_mythical' => $isMythical,
+                    'is_gigantamax' => $isGigantamax,
+                    'is_mega' => $isMega,
+                ]
+            );
+            $this->info("Stored Special: " . $pokemonDetails['name']);
+        } else {
+            $this->info("Stored Regular: " . $pokemonDetails['name']);
+        }
 
         // Fetch and store types
         $typeIds = [];
@@ -185,9 +197,6 @@ class FetchPokemons extends Command
             );
         }
 
-
-
-
         // Fetch and store stats
         $stats = [
             'hp' => 0,
@@ -195,7 +204,7 @@ class FetchPokemons extends Command
             'defense' => 0,
             'special_attack' => 0,
             'special_defense' => 0,
-            'speed' => 0
+            'speed' => 0,
         ];
 
         foreach ($pokemonDetails['stats'] as $statData) {
@@ -240,6 +249,18 @@ class FetchPokemons extends Command
         }
 
         $this->info("Stored: " . $pokemonDetails['name']);
+    }
+    private function cleanupSpecialPokemons()
+    {
+        // Delete non-special Pokémon from the special_pokemons table
+        $count = DB::table('special_pokemons')
+            ->where('is_legendary', 0)
+            ->where('is_mythical', 0)
+            ->where('is_gigantamax', 0)
+            ->where('is_mega', 0)
+            ->delete();
+
+        $this->info("Removed $count non-special Pokémon entries from special_pokemons table.");
     }
 
 }

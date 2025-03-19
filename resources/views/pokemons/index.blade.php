@@ -8,7 +8,9 @@
         @vite('resources/css/indexAnimation.css')
         @vite('resources/js/search.js')
         @vite('resources/js/typeColors.js')
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     </head>
+    
 
     <!-- Hero Banner -->
     <div class="relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 overflow-hidden">
@@ -88,7 +90,7 @@
                     @foreach ($pokemons as $pokemon)
                         <div class="group">
                             <div
-                                class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-2xl p-5 shadow-xl hover:shadow-2xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                                class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-2xl p-5 shadow-xl hover:shadow-2xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden code-float-{{ ($loop->index % 3) + 1 }}">
                                 <!-- Pokémon Card Background Texture -->
                                 <div
                                     class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1IiBoZWlnaHQ9IjUiPgo8cmVjdCB3aWR0aD0iNSIgaGVpZ2h0PSI1IiBmaWxsPSIjMjIyIj48L3JlY3Q+CjxwYXRoIGQ9Ik0wIDVMNSAwWk02IDRMNCA2Wk0tMSAxTDEgLTFaIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMSI+PC9wYXRoPgo8L3N2Zz4=')] opacity-10">
@@ -109,7 +111,7 @@
                                             <div class="w-full h-1/2 border-b-[8px] border-gray-500/30"></div>
                                         </div>
                                     </div>
-                                    <!-- Pokémon Image -->
+                                    <!-- Pokémon Image - Notice we keep the original animate-floating class here -->
                                     <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{{ $pokemon->id }}.gif"
                                         alt="{{ $pokemon->name }}"
                                         class="h-24 w-24 z-10 transform group-hover:scale-110 transition-transform duration-500 animate-floating"
@@ -200,6 +202,66 @@
         </div>
     </section>
 
+    <!-- Promotion Codes Section -->
+    <section class="bg-gradient-to-b from-gray-900 to-gray-800 py-12 px-4">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold text-yellow-400 mb-6 text-center">Collect Promotion Codes</h2>
+            <p class="text-gray-300 text-lg mb-8 text-center">Collect these codes to get discounts on your purchases!</p>
+
+            <!-- Promotion Codes Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                @forelse ($promotions as $promotion)
+                    <div class="group">
+                        <div
+                            class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-2xl p-5 shadow-xl hover:shadow-2xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden code-float-{{ ($loop->index % 3) + 1 }}">
+
+                            <!-- Promotion Code Background Texture -->
+                            <div class="absolute inset-0 bg-[url('{{ asset('path-to-texture.svg') }}')] opacity-10">
+                            </div>
+
+                            <!-- Promotion Code Details -->
+                            <div class="relative z-10">
+                                <h3
+                                    class="text-xl font-bold text-center text-white group-hover:text-yellow-300 transition-colors mb-3">
+                                    {{ $promotion->code }}
+                                </h3>
+                                <p class="text-gray-300 text-center mb-4">
+                                    {{ $promotion->description }}
+                                </p>
+                                <div class="text-sm text-gray-400 text-center mb-4">
+                                    Valid until: {{ \Carbon\Carbon::parse($promotion->expires_at)->format('M d, Y') }}
+                                </div>
+
+                                <!-- Collect Button -->
+                                @if (auth()->check() && optional(auth()->user()->promotions)->contains($promotion->id))
+                                    <button disabled
+                                        class="w-full bg-gray-700 text-gray-400 px-5 py-3 rounded-lg cursor-not-allowed">
+                                        Collected
+                                    </button>
+                                @else
+                                    <form id="collect-promotion-form-{{ $promotion->code }}"
+                                        action="{{ route('promotions.collect', ['code' => $promotion->code]) }}" method="POST">
+                                        @csrf
+                                        <button type="submit"
+                                            class="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-5 py-3 rounded-lg transition-colors collect-promotion-button"
+                                            data-promotion-code="{{ $promotion->code }}">
+                                            Collect Code
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-span-full text-center text-gray-400">
+                        No active promotions available.
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+
 
     <!-- Enhanced Pagination -->
     <div class="bg-gray-800 py-10">
@@ -209,4 +271,70 @@
             </div>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Add event listeners to all "Collect Code" buttons
+            document.querySelectorAll('.collect-promotion-button').forEach(button => {
+                button.addEventListener('click', async function (event) {
+                    event.preventDefault(); // Prevent the default form submission
+
+                    const form = document.getElementById(`collect-promotion-form-${this.dataset.promotionCode}`);
+                    const url = form.action;
+                    const formData = new FormData(form);
+
+                    try {
+                        // Send the AJAX request
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}', // Include CSRF token
+                                'Accept': 'application/json', // Expect JSON response
+                            },
+                        });
+
+                        // Parse the JSON response
+                        const data = await response.json();
+
+                        if (data.success) {
+                            // Update the button to show "Collected"
+                            button.disabled = true;
+                            button.textContent = 'Collected';
+                            button.classList.remove('bg-yellow-400', 'hover:bg-yellow-500');
+                            button.classList.add('bg-gray-700', 'text-gray-400', 'cursor-not-allowed');
+
+                            // Show a success message using SweetAlert2
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: data.message || 'Promotion code collected successfully!',
+                                timer: 3000, // Auto-close after 3 seconds
+                                showConfirmButton: false,
+                            });
+                        } else {
+                            // Show an error message using SweetAlert2
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: data.message || 'Failed to collect promotion code.',
+                                timer: 3000, // Auto-close after 3 seconds
+                                showConfirmButton: false,
+                            });
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+
+                        // Show a generic error message using SweetAlert2
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An error occurred. Please try again.',
+                            timer: 3000, // Auto-close after 3 seconds
+                            showConfirmButton: false,
+                        });
+                    }
+                });
+            });
+        });
+    </script>
 @endsection

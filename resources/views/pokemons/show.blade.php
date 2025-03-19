@@ -220,7 +220,7 @@
                             <!-- Add to Cart Button -->
                             <button type="submit"
                                 class="w-full bg-gradient-to-r from-yellow-400 to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-gray-900 px-8 py-4 text-xl font-bold rounded-xl shadow-xl 
-                                                                                                transition-all duration-300 transform hover:scale-105 border border-yellow-300/50 group overflow-hidden relative">
+                                                                                                                 transition-all duration-300 transform hover:scale-105 border border-yellow-300/50 group overflow-hidden relative">
                                 <span class="relative z-10 flex items-center justify-center gap-2">
                                     <svg xmlns="http://www.w3.org/2000/svg"
                                         class="h-6 w-6 transform transition-transform group-hover:rotate-12" fill="none"
@@ -237,7 +237,7 @@
                     @else
                         <a href="{{ route('login') }}"
                             class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-4 text-xl font-bold rounded-xl shadow-xl 
-                                                                                            transition-all duration-300 transform hover:scale-105 border border-blue-400/50">
+                                                                                                            transition-all duration-300 transform hover:scale-105 border border-blue-400/50">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -277,8 +277,8 @@
                                                 <input type="radio" name="rating" value="{{ $i }}" class="sr-only peer" required>
                                                 <span
                                                     class="inline-flex items-center justify-center w-8 h-8 text-xs font-semibold rounded-full 
-                                                                                        peer-checked:bg-yellow-500 peer-checked:text-gray-900 
-                                                                                        bg-gray-700 text-gray-400 hover:bg-gray-600 transition-colors rating-option">
+                                                                                                                        peer-checked:bg-yellow-500 peer-checked:text-gray-900 
+                                                                                                                        bg-gray-700 text-gray-400 hover:bg-gray-600 transition-colors rating-option">
                                                     {{ $i }}
                                                 </span>
                                             </label>
@@ -291,8 +291,8 @@
                                     <label for="content" class="block text-lg font-medium text-gray-300 mb-2">Your Review</label>
                                     <textarea id="content" name="content" rows="4" required
                                         class="w-full bg-gray-700 text-white border-2 border-gray-600 rounded-lg px-4 py-3 
-                                                        text-lg shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 
-                                                        focus:border-transparent transition-all duration-300 review-textarea"></textarea>
+                                                                                text-lg shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 
+                                                                                focus:border-transparent transition-all duration-300 review-textarea"></textarea>
                                 </div>
 
                                 <!-- Submit Button -->
@@ -303,8 +303,8 @@
                                     </button>
                                     <button type="submit"
                                         class="bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 
-                                                        text-white px-6 py-3 text-lg font-semibold rounded-xl shadow-xl 
-                                                        transition-all duration-300 transform hover:scale-105 border border-blue-400/50 review-submit-btn">
+                                                                                text-white px-6 py-3 text-lg font-semibold rounded-xl shadow-xl 
+                                                                                transition-all duration-300 transform hover:scale-105 border border-blue-400/50 review-submit-btn">
                                         Submit Review
                                     </button>
                                 </div>
@@ -321,9 +321,10 @@
                         <div class="mb-8 bg-gray-800/60 rounded-xl p-6 border border-gray-700/50 text-center">
                             <p class="text-gray-300 text-lg mb-4">Want to share your experience with {{ ucfirst($pokemon->name) }}?
                             </p>
-                            <a href="{{ route('login') }}" class="inline-block bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 
-                                                text-white px-6 py-3 text-lg font-semibold rounded-xl shadow-xl 
-                                                transition-all duration-300 transform hover:scale-105 border border-blue-400/50">
+                            <a href="{{ route('login') }}"
+                                class="inline-block bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 
+                                                                        text-white px-6 py-3 text-lg font-semibold rounded-xl shadow-xl 
+                                                                        transition-all duration-300 transform hover:scale-105 border border-blue-400/50">
                                 Login to Write a Review
                             </a>
                         </div>
@@ -399,8 +400,8 @@
                                                         class="sr-only peer rating-input-{{ $review->id }}">
                                                     <span
                                                         class="inline-flex items-center justify-center w-8 h-8 text-xs font-semibold rounded-full 
-                                                                                            peer-checked:bg-yellow-500 peer-checked:text-gray-900 
-                                                                                            bg-gray-700 text-gray-400 hover:bg-gray-600 transition-colors rating-option">
+                                                                                                                    peer-checked:bg-yellow-500 peer-checked:text-gray-900 
+                                                                                                                    bg-gray-700 text-gray-400 hover:bg-gray-600 transition-colors rating-option">
                                                         {{ $i }}
                                                     </span>
                                                 </label>
@@ -413,8 +414,8 @@
                                         <label class="block text-lg font-medium text-gray-300 mb-2">Your Review</label>
                                         <textarea name="content" rows="4" required
                                             class="w-full bg-gray-700 text-white border-2 border-gray-600 rounded-lg px-4 py-3 
-                                                            text-lg shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 
-                                                            focus:border-transparent transition-all duration-300 edit-content-{{ $review->id }}"></textarea>
+                                                                            text-lg shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 
+                                                                            focus:border-transparent transition-all duration-300 edit-content-{{ $review->id }}"></textarea>
                                     </div>
 
                                     <!-- Buttons -->

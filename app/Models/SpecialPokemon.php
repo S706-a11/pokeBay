@@ -13,7 +13,7 @@ class SpecialPokemon extends Model
     public $incrementing = false; // Disable auto-incrementing for the primary key
     protected $table = 'special_pokemons'; // Explicitly set correct table name
 
-    protected $fillable = ['pokemon_id', 'is_legendary', 'is_mythical', 'has_gigantamax', 'has_mega_evolution'];
+    protected $fillable = ['pokemon_id', 'is_legendary', 'is_mythical', 'is_gigantamax', 'is_mega'];
 
     public $timestamps = false; // Remove timestamps if not needed
 
