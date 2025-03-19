@@ -8,9 +8,10 @@
         @vite('resources/css/indexAnimation.css')
         @vite('resources/js/search.js')
         @vite('resources/js/typeColors.js')
+        @vite('resources/js/pokemon_index_promotion.js')
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     </head>
-    
+
 
     <!-- Hero Banner -->
     <div class="relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 overflow-hidden">
@@ -203,21 +204,60 @@
     </section>
 
     <!-- Promotion Codes Section -->
+    <!-- Promotion Codes Section -->
     <section class="bg-gradient-to-b from-gray-900 to-gray-800 py-12 px-4">
         <div class="container mx-auto">
             <h2 class="text-3xl font-bold text-yellow-400 mb-6 text-center">Collect Promotion Codes</h2>
-            <p class="text-gray-300 text-lg mb-8 text-center">Collect these codes to get discounts on your purchases!</p>
+            <p class="text-gray-300 text-lg mb-6 text-center">Collect these codes to get discounts on your purchases!</p>
 
-            <!-- Promotion Codes Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                @forelse ($promotions as $promotion)
-                    <div class="group">
+            <!-- Promotion Control Panel -->
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                <!-- Search Bar -->
+                <div class="w-full md:w-1/3">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                            <i class="fas fa-search text-yellow-400"></i>
+                        </div>
+                        <input type="text" id="promotionSearchInput" placeholder="Search promotion codes..."
+                            class="w-full p-3 pl-12 border-2 border-gray-700 rounded-full bg-gray-800/70 backdrop-blur-sm text-white focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/30 transition-all shadow-xl">
+                    </div>
+                </div>
+
+                <!-- Filter Buttons -->
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button class="promotion-category-btn bg-yellow-400 text-gray-900 px-4 py-2 rounded-lg font-medium"
+                        data-category="all">All</button>
+                    <button
+                        class="promotion-category-btn bg-gray-700 text-gray-300 px-4 py-2 rounded-lg font-medium hover:bg-gray-600 transition-colors"
+                        data-category="new">New</button>
+                    <button
+                        class="promotion-category-btn bg-gray-700 text-gray-300 px-4 py-2 rounded-lg font-medium hover:bg-gray-600 transition-colors"
+                        data-category="ending-soon">Ending Soon</button>
+                </div>
+
+                <!-- View Toggle -->
+                <div class="flex border border-gray-700 rounded-lg overflow-hidden">
+                    <button class="promotion-view-btn px-3 py-2 bg-yellow-400 text-gray-900" data-view="grid">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button
+                        class="promotion-view-btn px-3 py-2 bg-gray-700 text-gray-400 hover:bg-gray-600 transition-colors"
+                        data-view="compact">
+                        <i class="fas fa-th"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Regular Grid View (Default) -->
+            <div id="promotions-grid-view" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                @forelse ($promotions as $index => $promotion)
+                    <div class="promotion-card group {{ $index >= 8 ? 'hidden initial-hidden' : '' }}"
+                        data-category="{{ $promotion->is_new ? 'new' : '' }} {{ \Carbon\Carbon::parse($promotion->expires_at)->diffInDays(now()) <= 7 ? 'ending-soon' : '' }}"
+                        data-code="{{ $promotion->code }}" data-description="{{ $promotion->description }}">
                         <div
-                            class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-2xl p-5 shadow-xl hover:shadow-2xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden code-float-{{ ($loop->index % 3) + 1 }}">
-
+                            class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-2xl p-5 shadow-xl hover:shadow-2xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden code-float-{{ ($index % 3) + 1 }}">
                             <!-- Promotion Code Background Texture -->
-                            <div class="absolute inset-0 bg-[url('{{ asset('path-to-texture.svg') }}')] opacity-10">
-                            </div>
+                            <div class="absolute inset-0 bg-[url('{{ asset('path-to-texture.svg') }}')] opacity-10"></div>
 
                             <!-- Promotion Code Details -->
                             <div class="relative z-10">
@@ -225,12 +265,23 @@
                                     class="text-xl font-bold text-center text-white group-hover:text-yellow-300 transition-colors mb-3">
                                     {{ $promotion->code }}
                                 </h3>
-                                <p class="text-gray-300 text-center mb-4">
+                                <p class="text-gray-300 text-center mb-4 promotion-description">
                                     {{ $promotion->description }}
                                 </p>
                                 <div class="text-sm text-gray-400 text-center mb-4">
                                     Valid until: {{ \Carbon\Carbon::parse($promotion->expires_at)->format('M d, Y') }}
                                 </div>
+
+                                <!-- Badge for new or ending soon -->
+                                @if($promotion->is_new)
+                                    <div
+                                        class="absolute top-3 left-3 bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded-full">
+                                        New</div>
+                                @endif
+                                @if(\Carbon\Carbon::parse($promotion->expires_at)->diffInDays(now()) <= 7)
+                                    <div class="absolute top-3 right-3 bg-red-500/20 text-red-400 text-xs px-2 py-1 rounded-full">
+                                        Ending Soon</div>
+                                @endif
 
                                 <!-- Collect Button -->
                                 @if (auth()->check() && optional(auth()->user()->promotions)->contains($promotion->id))
@@ -253,10 +304,70 @@
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-full text-center text-gray-400">
+                    <div class="col-span-full text-center text-gray-400 py-12">
                         No active promotions available.
                     </div>
                 @endforelse
+            </div>
+
+            <!-- Compact Grid View (Hidden by default) -->
+            <div id="promotions-compact-view"
+                class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                @forelse ($promotions as $index => $promotion)
+                    <div class="promotion-compact-card group"
+                        data-category="{{ $promotion->is_new ? 'new' : '' }} {{ \Carbon\Carbon::parse($promotion->expires_at)->diffInDays(now()) <= 7 ? 'ending-soon' : '' }}"
+                        data-code="{{ $promotion->code }}" data-description="{{ $promotion->description }}">
+                        <div
+                            class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-xl p-3 shadow-lg hover:shadow-xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-1 overflow-hidden">
+                            <!-- Simple background -->
+                            <div class="absolute inset-0 bg-[url('{{ asset('path-to-texture.svg') }}')] opacity-10"></div>
+
+                            <!-- Compact Content -->
+                            <div class="relative z-10">
+                                <h3
+                                    class="text-base font-bold text-center text-white group-hover:text-yellow-300 transition-colors mb-1">
+                                    {{ $promotion->code }}
+                                </h3>
+                                <div class="text-xs text-gray-400 text-center mb-2">
+                                    Expires: {{ \Carbon\Carbon::parse($promotion->expires_at)->format('M d') }}
+                                </div>
+
+                                <!-- Compact Button -->
+                                @if (auth()->check() && optional(auth()->user()->promotions)->contains($promotion->id))
+                                    <button disabled
+                                        class="w-full bg-gray-700 text-gray-400 px-2 py-1 text-xs rounded cursor-not-allowed">
+                                        Collected
+                                    </button>
+                                @else
+                                    <form id="collect-promotion-compact-form-{{ $promotion->code }}"
+                                        action="{{ route('promotions.collect', ['code' => $promotion->code]) }}" method="POST">
+                                        @csrf
+                                        <button type="submit"
+                                            class="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-2 py-1 text-xs rounded transition-colors collect-promotion-button"
+                                            data-promotion-code="{{ $promotion->code }}">
+                                            Collect
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-span-full text-center text-gray-400 py-12">
+                        No active promotions available.
+                    </div>
+                @endforelse
+            </div>
+
+            <!-- Show More Button (only visible when needed) -->
+            <div class="text-center mt-8" id="show-more-container">
+                <button id="show-more-promotions"
+                    class="bg-gray-700 hover:bg-gray-600 text-white px-6 py-2 rounded-lg transition">
+                    <span class="show-text">Show More Codes</span>
+                    <span class="hide-text hidden">Show Less</span>
+                    <i class="fas fa-chevron-down ml-2 show-icon"></i>
+                    <i class="fas fa-chevron-up ml-2 hide-icon hidden"></i>
+                </button>
             </div>
         </div>
     </section>

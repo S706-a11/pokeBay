@@ -19,7 +19,7 @@ class CheckoutController extends Controller
         // Pass ability IDs from the request to the view
         $abilityIds = $request->input('ability_id', []);
 
-        return view('checkout', compact('cartItems', 'abilityIds'));
+        return view('checkout.index', compact('cartItems', 'abilityIds'));
     }
 
     public function processCheckout(Request $request)
