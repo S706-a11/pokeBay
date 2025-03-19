@@ -10,6 +10,7 @@
         @vite('resources/js/typeColors.js')
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     </head>
+    
 
     <!-- Hero Banner -->
     <div class="relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 overflow-hidden">
@@ -89,7 +90,7 @@
                     @foreach ($pokemons as $pokemon)
                         <div class="group">
                             <div
-                                class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-2xl p-5 shadow-xl hover:shadow-2xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                                class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-2xl p-5 shadow-xl hover:shadow-2xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden code-float-{{ ($loop->index % 3) + 1 }}">
                                 <!-- Pokémon Card Background Texture -->
                                 <div
                                     class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1IiBoZWlnaHQ9IjUiPgo8cmVjdCB3aWR0aD0iNSIgaGVpZ2h0PSI1IiBmaWxsPSIjMjIyIj48L3JlY3Q+CjxwYXRoIGQ9Ik0wIDVMNSAwWk02IDRMNCA2Wk0tMSAxTDEgLTFaIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMSI+PC9wYXRoPgo8L3N2Zz4=')] opacity-10">
@@ -97,7 +98,7 @@
 
                                 <!-- Pokémon Number Badge -->
                                 <div
-                                    class="absolute top-3 right-3 bg-gray-900/80 text-yellow-400 text-xs font-bold py-1 px-2 rounded-full backdrop-blur-sm">
+                                    class="absolute top-3 right-3 bg-gray-900/80 text-yellow-400 text-xs font-bold py-1 px-2 rounded-full backdrop-blur-sm z-50">
                                     #{{ str_pad($pokemon->id, 3, '0', STR_PAD_LEFT) }}
                                 </div>
 
@@ -110,7 +111,7 @@
                                             <div class="w-full h-1/2 border-b-[8px] border-gray-500/30"></div>
                                         </div>
                                     </div>
-                                    <!-- Pokémon Image -->
+                                    <!-- Pokémon Image - Notice we keep the original animate-floating class here -->
                                     <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/{{ $pokemon->id }}.gif"
                                         alt="{{ $pokemon->name }}"
                                         class="h-24 w-24 z-10 transform group-hover:scale-110 transition-transform duration-500 animate-floating"
@@ -212,7 +213,7 @@
                 @forelse ($promotions as $promotion)
                     <div class="group">
                         <div
-                            class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-2xl p-5 shadow-xl hover:shadow-2xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden">
+                            class="relative bg-gradient-to-br from-gray-800 to-gray-700 rounded-2xl p-5 shadow-xl hover:shadow-2xl hover:shadow-yellow-400/10 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden code-float-{{ ($loop->index % 3) + 1 }}">
 
                             <!-- Promotion Code Background Texture -->
                             <div class="absolute inset-0 bg-[url('{{ asset('path-to-texture.svg') }}')] opacity-10">

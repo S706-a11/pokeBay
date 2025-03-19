@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pokemon;
 use Illuminate\Http\Request;
 use App\Models\Promotion;
+use Illuminate\Support\Facades\Auth;
 
 
 class PokemonController extends Controller
@@ -168,9 +169,17 @@ class PokemonController extends Controller
         $nextPokemon = $nextId ? Pokemon::find($nextId) : null;
         $previousPokemon = $previousId ? Pokemon::find($previousId) : null;
 
+        //check user already own this pokemon
+        $isOwned = false;
+        if (auth()->check()) {
+            $isOwned = Auth::user()->pokemons()->where('pokemon_id', $id)->exists();
+        }
+
         // Pass the data to the view
-        return view('pokemons.show', compact('pokemon', 'nextPokemon', 'previousPokemon', 'search'));
+        return view('pokemons.show', compact('pokemon', 'nextPokemon', 'previousPokemon', 'search', 'isOwned'));
     }
+
+
 
     /**
      * Get Pokémon stats as JSON.

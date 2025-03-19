@@ -74,7 +74,12 @@
                                             class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 mr-3 flex items-center justify-center">
                                             {{ strtoupper(substr($item->pokemon->name ?? 'P', 0, 1)) }}
                                         </div>
-                                        <span class="font-medium">{{ $item->pokemon->name ?? 'Unknown Pokémon' }}</span>
+                                        <div class="flex flex-col">
+                                            <span class="font-medium">{{ $item->pokemon->name ?? 'Unknown Pokémon' }}</span>
+                                            @if(isset($item->is_discounted) && $item->is_discounted)
+                                                <span class="text-xs text-green-400">Discount Applied</span>
+                                            @endif
+                                        </div>
                                     </td>
                                     <td class="p-4 text-right">${{ number_format($item->price, 2) }}</td>
                                     <td class="p-4 text-center">
@@ -89,10 +94,38 @@
                     </table>
                 </div>
 
-                <!-- Grand Total -->
-                <div class="mt-6 p-4 bg-gray-800 rounded-xl flex justify-between items-center">
-                    <span class="text-xl font-semibold text-white">Grand Total</span>
-                    <span class="text-2xl font-bold text-green-400">${{ number_format($order->total_price, 2) }}</span>
+                <!-- Order Summary -->
+                <div class="mt-6 bg-gray-800 rounded-xl overflow-hidden">
+                    <!-- Subtotal -->
+                    <div class="p-4 flex justify-between items-center border-b border-gray-700">
+                        <span class="text-lg text-gray-300">Subtotal</span>
+                        <span class="text-lg font-medium text-white">${{ number_format($order->subtotal, 2) }}</span>
+                    </div>
+
+                    <!-- Discount (if applicable) -->
+                    @if(isset($order->discount) && $order->discount > 0)
+                        <div class="p-4 flex justify-between items-center border-b border-gray-700">
+                            <span class="text-lg text-gray-300">
+                                Discount
+                                @if(isset($order->promotion_code) && $order->promotion_code)
+                                    <span class="text-sm text-purple-400">({{ $order->promotion_code }})</span>
+                                @endif
+                            </span>
+                            <span class="text-lg font-medium text-red-400">-${{ number_format($order->discount, 2) }}</span>
+                        </div>
+                    @endif
+
+                    <!-- Tax -->
+                    <div class="p-4 flex justify-between items-center border-b border-gray-700">
+                        <span class="text-lg text-gray-300">Tax</span>
+                        <span class="text-lg font-medium text-white">${{ number_format($order->tax ?? 0, 2) }}</span>
+                    </div>
+
+                    <!-- Grand Total -->
+                    <div class="p-4 flex justify-between items-center bg-gray-700">
+                        <span class="text-xl font-semibold text-white">Grand Total</span>
+                        <span class="text-2xl font-bold text-green-400">${{ number_format($order->total_price, 2) }}</span>
+                    </div>
                 </div>
             </div>
 

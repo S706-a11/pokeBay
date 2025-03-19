@@ -220,7 +220,7 @@
                             <!-- Add to Cart Button -->
                             <button type="submit"
                                 class="w-full bg-gradient-to-r from-yellow-400 to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-gray-900 px-8 py-4 text-xl font-bold rounded-xl shadow-xl 
-                                                                                                                        transition-all duration-300 transform hover:scale-105 border border-yellow-300/50 group overflow-hidden relative">
+                                                                                                                 transition-all duration-300 transform hover:scale-105 border border-yellow-300/50 group overflow-hidden relative">
                                 <span class="relative z-10 flex items-center justify-center gap-2">
                                     <svg xmlns="http://www.w3.org/2000/svg"
                                         class="h-6 w-6 transform transition-transform group-hover:rotate-12" fill="none"
@@ -237,7 +237,7 @@
                     @else
                         <a href="{{ route('login') }}"
                             class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-4 text-xl font-bold rounded-xl shadow-xl 
-                                                                                                                    transition-all duration-300 transform hover:scale-105 border border-blue-400/50">
+                                                                                                            transition-all duration-300 transform hover:scale-105 border border-blue-400/50">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -257,75 +257,79 @@
                     Trainer Reviews
                 </h2>
 
-                <!-- Review Form for logged-in users -->
-                @auth
-                    <div class="mb-8 bg-gray-800/60 rounded-xl p-6 border border-gray-700/50 review-form-container">
-                        <h3 class="text-xl font-semibold text-gray-300 mb-4 review-form-header">Share Your Experience</h3>
-                        <form action="{{ route('pokemon.review.store', $pokemon->id) }}" method="POST" class="space-y-4">
-                            @csrf
-                            <input type="hidden" name="pokemon_id" value="{{ $pokemon->id }}">
 
-                            <!-- Rating Selection -->
-                            <div>
-                                <label for="rating" class="block text-lg font-medium text-gray-300 mb-2">Rating (1-10)</label>
-                                <div class="flex items-center space-x-1">
-                                    @for ($i = 1; $i <= 10; $i++)
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="rating" value="{{ $i }}" class="sr-only peer" required>
-                                            <span
-                                                class="inline-flex items-center justify-center w-8 h-8 text-xs font-semibold rounded-full 
+                <!-- Review Form for logged-in users -->
+                <!-- show this section if user isOwned -->
+                @if($isOwned)
+                    @auth
+                        <div class="mb-8 bg-gray-800/60 rounded-xl p-6 border border-gray-700/50 review-form-container">
+                            <h3 class="text-xl font-semibold text-gray-300 mb-4 review-form-header">Share Your Experience</h3>
+                            <form action="{{ route('pokemon.review.store', $pokemon->id) }}" method="POST" class="space-y-4">
+                                @csrf
+                                <input type="hidden" name="pokemon_id" value="{{ $pokemon->id }}">
+
+                                <!-- Rating Selection -->
+                                <div>
+                                    <label for="rating" class="block text-lg font-medium text-gray-300 mb-2">Rating (1-10)</label>
+                                    <div class="flex items-center space-x-1">
+                                        @for ($i = 1; $i <= 10; $i++)
+                                            <label class="cursor-pointer">
+                                                <input type="radio" name="rating" value="{{ $i }}" class="sr-only peer" required>
+                                                <span
+                                                    class="inline-flex items-center justify-center w-8 h-8 text-xs font-semibold rounded-full 
                                                                                                                         peer-checked:bg-yellow-500 peer-checked:text-gray-900 
                                                                                                                         bg-gray-700 text-gray-400 hover:bg-gray-600 transition-colors rating-option">
-                                                {{ $i }}
-                                            </span>
-                                        </label>
-                                    @endfor
+                                                    {{ $i }}
+                                                </span>
+                                            </label>
+                                        @endfor
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Review Content -->
-                            <div class="relative">
-                                <label for="content" class="block text-lg font-medium text-gray-300 mb-2">Your Review</label>
-                                <textarea id="content" name="content" rows="4" required
-                                    class="w-full bg-gray-700 text-white border-2 border-gray-600 rounded-lg px-4 py-3 
-                                                                            text-lg shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 
-                                                                            focus:border-transparent transition-all duration-300 review-textarea"></textarea>
-                            </div>
+                                <!-- Review Content -->
+                                <div class="relative">
+                                    <label for="content" class="block text-lg font-medium text-gray-300 mb-2">Your Review</label>
+                                    <textarea id="content" name="content" rows="4" required
+                                        class="w-full bg-gray-700 text-white border-2 border-gray-600 rounded-lg px-4 py-3 
+                                                                                text-lg shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 
+                                                                                focus:border-transparent transition-all duration-300 review-textarea"></textarea>
+                                </div>
 
-                            <!-- Submit Button -->
-                            <div class="flex gap-4">
-                                <button type="button" id="preview-button"
-                                    class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 text-lg font-semibold rounded-xl shadow-xl transition-all duration-300 mr-4">
-                                    Preview
-                                </button>
-                                <button type="submit"
-                                    class="bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 
-                                                                            text-white px-6 py-3 text-lg font-semibold rounded-xl shadow-xl 
-                                                                            transition-all duration-300 transform hover:scale-105 border border-blue-400/50 review-submit-btn">
-                                    Submit Review
-                                </button>
-                            </div>
+                                <!-- Submit Button -->
+                                <div class="flex gap-4">
+                                    <button type="button" id="preview-button"
+                                        class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 text-lg font-semibold rounded-xl shadow-xl transition-all duration-300 mr-4">
+                                        Preview
+                                    </button>
+                                    <button type="submit"
+                                        class="bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 
+                                                                                text-white px-6 py-3 text-lg font-semibold rounded-xl shadow-xl 
+                                                                                transition-all duration-300 transform hover:scale-105 border border-blue-400/50 review-submit-btn">
+                                        Submit Review
+                                    </button>
+                                </div>
 
-                            <!-- Preview container -->
-                            <div
-                                class="review-preview bg-gray-800/60 rounded-xl p-5 border border-gray-700/50 shadow-lg mt-4 hidden">
-                                <h4 class="text-lg font-semibold text-gray-300 mb-2">Preview:</h4>
-                                <div class="preview-content text-gray-200"></div>
-                            </div>
-                        </form>
-                    </div>
-                @else
-                    <div class="mb-8 bg-gray-800/60 rounded-xl p-6 border border-gray-700/50 text-center">
-                        <p class="text-gray-300 text-lg mb-4">Want to share your experience with {{ ucfirst($pokemon->name) }}?
-                        </p>
-                        <a href="{{ route('login') }}"
-                            class="inline-block bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 
-                                                                    text-white px-6 py-3 text-lg font-semibold rounded-xl shadow-xl 
-                                                                    transition-all duration-300 transform hover:scale-105 border border-blue-400/50">
-                            Login to Write a Review
-                        </a>
-                    </div>
-                @endauth
+                                <!-- Preview container -->
+                                <div
+                                    class="review-preview bg-gray-800/60 rounded-xl p-5 border border-gray-700/50 shadow-lg mt-4 hidden">
+                                    <h4 class="text-lg font-semibold text-gray-300 mb-2">Preview:</h4>
+                                    <div class="preview-content text-gray-200"></div>
+                                </div>
+                            </form>
+                        </div>
+                    @else
+                        <div class="mb-8 bg-gray-800/60 rounded-xl p-6 border border-gray-700/50 text-center">
+                            <p class="text-gray-300 text-lg mb-4">Want to share your experience with {{ ucfirst($pokemon->name) }}?
+                            </p>
+                            <a href="{{ route('login') }}"
+                                class="inline-block bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 
+                                                                        text-white px-6 py-3 text-lg font-semibold rounded-xl shadow-xl 
+                                                                        transition-all duration-300 transform hover:scale-105 border border-blue-400/50">
+                                Login to Write a Review
+                            </a>
+                        </div>
+                    @endauth
+                @endif
 
                 <!-- Reviews Header -->
                 <h3 class="text-xl font-semibold text-gray-300 mb-4">{{ $pokemon->reviews->count() }} Reviews</h3>
@@ -396,8 +400,8 @@
                                                         class="sr-only peer rating-input-{{ $review->id }}">
                                                     <span
                                                         class="inline-flex items-center justify-center w-8 h-8 text-xs font-semibold rounded-full 
-                                                                                                                                peer-checked:bg-yellow-500 peer-checked:text-gray-900 
-                                                                                                                                bg-gray-700 text-gray-400 hover:bg-gray-600 transition-colors rating-option">
+                                                                                                                    peer-checked:bg-yellow-500 peer-checked:text-gray-900 
+                                                                                                                    bg-gray-700 text-gray-400 hover:bg-gray-600 transition-colors rating-option">
                                                         {{ $i }}
                                                     </span>
                                                 </label>
@@ -410,8 +414,8 @@
                                         <label class="block text-lg font-medium text-gray-300 mb-2">Your Review</label>
                                         <textarea name="content" rows="4" required
                                             class="w-full bg-gray-700 text-white border-2 border-gray-600 rounded-lg px-4 py-3 
-                                                                                    text-lg shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 
-                                                                                    focus:border-transparent transition-all duration-300 edit-content-{{ $review->id }}"></textarea>
+                                                                            text-lg shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 
+                                                                            focus:border-transparent transition-all duration-300 edit-content-{{ $review->id }}"></textarea>
                                     </div>
 
                                     <!-- Buttons -->

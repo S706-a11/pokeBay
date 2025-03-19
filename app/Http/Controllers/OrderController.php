@@ -9,6 +9,7 @@ use App\Models\Pokemon;
 use App\Models\CartItem;
 use Auth;
 use DB;
+use PDF;
 
 class OrderController extends Controller
 {
@@ -119,4 +120,34 @@ class OrderController extends Controller
 
         return view('checkout.success', compact('order'));
     }
+
+    public function index()
+    {
+        $orders = Order::where('user_id', auth()->id())
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        return view('orders.index', compact('orders'));
+    }
+
+    public function show($id)
+    {
+        $order = Order::where('user_id', auth()->id())
+            ->with(['orderItems.pokemon'])
+            ->findOrFail($id);
+
+        return view('orders.show', compact('order'));
+    }
+
+    public function download($id)
+    {
+        $order = Order::where('user_id', auth()->id())
+            ->with(['orderItems.pokemon'])
+            ->findOrFail($id);
+
+        $pdf = PDF::loadView('orders.pdf', compact('order'));
+
+        return $pdf->download('pokebay-receipt-' . $order->id . '.pdf');
+    }
+
 }

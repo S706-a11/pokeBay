@@ -320,17 +320,53 @@ class CartController extends Controller
             ], 400);
         }
 
-        // Calculate the discount
+        // Get cart items
         $cartItems = $user->cart->cartItems;
-        $cartTotal = $cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity);
-        $discountAmount = $this->calculateDiscount($promotion, $cartTotal);
+        if ($cartItems->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Your cart is empty.'
+            ], 400);
+        }
 
-        // Store the applied promotion in session
+        // Get conditions for this promotion
+        $conditions = $promotion->conditions;
+
+        // Calculate the discount based on applicable items
+        $discountAmount = 0;
+        $applicableItemsValue = 0;
+        $applicableItems = [];
+
+        foreach ($cartItems as $cartItem) {
+            // Check if this item meets promotion conditions
+            if ($conditions->isEmpty() || $this->pokemonMeetsConditions($cartItem->pokemon, $conditions)) {
+                $itemValue = $cartItem->pokemon->price * $cartItem->quantity;
+                $applicableItemsValue += $itemValue;
+                $applicableItems[] = $cartItem->id;
+            }
+        }
+
+        // If no items are applicable for this promotion
+        if ($applicableItemsValue == 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'None of the Pokémon in your cart qualify for this promotion.'
+            ], 400);
+        }
+
+        // Calculate the discount for applicable items only
+        $discountAmount = $this->calculateDiscount($promotion, $applicableItemsValue);
+
+        // Get cart total (all items)
+        $cartTotal = $cartItems->sum(fn($item) => $item->pokemon->price * $item->quantity);
+
+        // Store the applied promotion in session with details about applicable items
         session([
             'applied_promotion' => [
                 'id' => $promotion->id,
                 'code' => $promotion->code,
-                'discount_amount' => $discountAmount
+                'discount_amount' => $discountAmount,
+                'applicable_items' => $applicableItems
             ]
         ]);
 
@@ -339,16 +375,58 @@ class CartController extends Controller
             'success' => true,
             'message' => 'Promotion code applied successfully!',
             'discount_amount' => $discountAmount,
+            'applicable_items' => $applicableItems,
             'new_total' => $cartTotal - $discountAmount
         ]);
     }
 
-    private function calculateDiscount($promotion, $cartTotal)
+    private function pokemonMeetsConditions($pokemon, $conditions)
+    {
+        foreach ($conditions as $condition) {
+            switch ($condition->condition_type) {
+                case 'pokemon_type':
+                    // Check if Pokémon has the specified type
+                    $pokemonTypes = [];
+                    if ($pokemon->pokeType && $pokemon->pokeType->firstType) {
+                        $pokemonTypes[] = strtolower($pokemon->pokeType->firstType->name);
+                    }
+                    if ($pokemon->pokeType && $pokemon->pokeType->secondType) {
+                        $pokemonTypes[] = strtolower($pokemon->pokeType->secondType->name);
+                    }
+                    if (in_array(strtolower($condition->condition_value), $pokemonTypes)) {
+                        return true;
+                    }
+                    break;
+
+                case 'ability':
+                    // Check if Pokémon has the specified ability
+                    if ($pokemon->abilities()->where('name', $condition->condition_value)->exists()) {
+                        return true;
+                    }
+                    break;
+
+                case 'is_legendary':
+                case 'is_mythical':
+                case 'is_mega':
+                case 'is_gigantamax':
+                    // Check special attributes
+                    $attribute = str_replace('is_', '', $condition->condition_type);
+                    if ($pokemon->specialPokemon && $pokemon->specialPokemon->{$attribute} == ($condition->condition_value === 'true')) {
+                        return true;
+                    }
+                    break;
+            }
+        }
+
+        return false;
+    }
+
+    private function calculateDiscount($promotion, $applicableTotal)
     {
         if ($promotion->discount_type === 'percentage') {
-            return $cartTotal * ($promotion->discount_value / 100);
+            return $applicableTotal * ($promotion->discount_value / 100);
         } else {
-            return min($promotion->discount_value, $cartTotal); // Ensure discount doesn't exceed subtotal
+            return min($promotion->discount_value, $applicableTotal); // Ensure discount doesn't exceed applicable total
         }
     }
 }
