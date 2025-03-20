@@ -135,7 +135,6 @@
                                 <div
                                     class="bg-gradient-to-br from-gray-800 to-gray-900 p-6 rounded-2xl shadow-xl w-full max-w-md mx-auto transform transition-transform duration-300">
                                     <h2 class="text-2xl font-bold text-yellow-400 mb-6 text-center">Select a Promo Code</h2>
-
                                     <div class="max-h-64 overflow-y-auto">
                                         <ul class="space-y-4">
                                             @foreach ($collectedPromoCodes as $promo)
@@ -178,7 +177,6 @@
 
                         </div>
                     </form>
-
 
                     <hr class="my-6 border-gray-600">
 
