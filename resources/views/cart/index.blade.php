@@ -10,6 +10,7 @@
         @vite('resources/css/cart.css')
         @vite('resources/js/cart.js')
         @vite('resources/js/cart_promotion.js')
+
     </head>
     <div class="container mx-auto p-6 fade-in">
         @if ($cartItems->count() > 0)
@@ -130,10 +131,11 @@
 
                             <!-- Promo Code Popup -->
                             <div id="promo-code-popup"
-                                class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+                                class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 transition-opacity duration-300 ease-in-out opacity-0 scale-95 flex items-center justify-center p-4">
                                 <div
-                                    class="bg-gradient-to-br from-gray-800 to-gray-900 p-6 rounded-2xl shadow-xl w-full max-w-md">
-                                    <h2 class="text-2xl font-bold text-yellow-400 mb-6">Select a Promo Code</h2>
+                                    class="bg-gradient-to-br from-gray-800 to-gray-900 p-6 rounded-2xl shadow-xl w-full max-w-md mx-auto transform transition-transform duration-300">
+                                    <h2 class="text-2xl font-bold text-yellow-400 mb-6 text-center">Select a Promo Code</h2>
+
                                     <div class="max-h-64 overflow-y-auto">
                                         <ul class="space-y-4">
                                             @foreach ($collectedPromoCodes as $promo)
@@ -150,7 +152,6 @@
                                                         <p class="text-xs text-gray-400">Expires:
                                                             {{ \Carbon\Carbon::parse($promo->expires_at)->format('M d, Y') }}
                                                         </p>
-
                                                     </div>
                                                     <button type="button"
                                                         class="select-promo-code bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-gray-900 font-bold px-4 py-2 rounded-lg transition duration-300 transform hover:scale-105"
@@ -166,12 +167,15 @@
                                             @endif
                                         </ul>
                                     </div>
+
+                                    <!-- Close Button -->
                                     <button type="button" id="close-promo-code-popup"
                                         class="mt-6 w-full bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white p-3 rounded-lg font-bold transition duration-300 transform hover:scale-105">
                                         Close
                                     </button>
                                 </div>
                             </div>
+
                         </div>
                     </form>
 
