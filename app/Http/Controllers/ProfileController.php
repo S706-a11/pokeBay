@@ -26,19 +26,21 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
+        // Fill the user model with validated data
         $request->user()->fill($request->validated());
 
-    
+        // If the email is updated, reset email verification
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
-            
         }
-    
+
+        // Save the changes to the database
         $request->user()->save();
-    
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+
+        // Redirect back to the profile edit page with a success message
+        return Redirect::route('profile.index')->with('status', 'profile-updated');
     }
-    
+
     /**
      * Delete the user's account.
      */
