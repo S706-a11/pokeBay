@@ -135,24 +135,8 @@ class CartController extends Controller
         $discountAmount = 0;
 
         // Recalculate discount if a promo code is applied
-        if ($appliedPromotion) {
-            $promotion = Promotion::find($appliedPromotion['id']);
-            if ($promotion) {
-                $discountAmount = $this->calculateDiscount($promotion, $cartTotal);
-                // Update the session with the new discount amount
-                session([
-                    'applied_promotion' => [
-                        'id' => $promotion->id,
-                        'code' => $promotion->code,
-                        'discount_amount' => $discountAmount,
-                        'discount_type' => $promotion->discount_type,
-                        'discount_value' => $promotion->discount_value,
-                    ],
-                ]);
-            } else {
-                // If the promotion is no longer valid, clear it from the session
-                session()->forget('applied_promotion');
-            }
+        if ($appliedPromotion && isset($appliedPromotion['discount_amount'])) {
+            $discountAmount = $appliedPromotion['discount_amount'];
         }
 
         // Fetch all collected promotions (no conditions)
