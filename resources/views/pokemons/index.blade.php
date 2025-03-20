@@ -288,9 +288,11 @@
                                 @php
     $hasCollected = auth()->check() && optional(auth()->user()->promotions)->contains($promotion->id);
     $hasUsed = auth()->check() && optional(auth()->user()->promotionUsages)->contains('promotion_id', $promotion->id);
+    $hasRunOut = $promotion->usage_limit > 0 && $promotion->times_used >= $promotion->usage_limit;
 @endphp
 
 @if ($hasUsed)
+    <!-- Button for already used promotions -->
     <button
         type="button"
         disabled
@@ -300,6 +302,7 @@
         Used
     </button>
 @elseif ($hasCollected)
+    <!-- Button for already collected promotions -->
     <button
         type="button"
         disabled
@@ -309,7 +312,18 @@
     >
         Collected
     </button>
+@elseif ($hasRunOut)
+    <!-- Button for promotions that have run out -->
+    <button
+        type="button"
+        disabled
+        class="w-full bg-gray-700 text-gray-400 px-5 py-3 rounded-lg cursor-not-allowed collect-promotion-button run-out"
+        data-promotion-code="{{ $promotion->code }}"
+    >
+        Run Out
+    </button>
 @else
+    <!-- Button for collectable promotions -->
     <form id="collect-promotion-form-{{ $promotion->code }}"
           action="{{ route('promotions.collect', ['code' => $promotion->code]) }}"
           method="POST">
