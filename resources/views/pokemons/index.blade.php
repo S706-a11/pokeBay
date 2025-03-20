@@ -203,7 +203,7 @@
         </div>
     </section>
 
-    <!-- Promotion Codes Section -->
+
     <!-- Promotion Codes Section -->
     <section class="bg-gradient-to-b from-gray-900 to-gray-800 py-12 px-4">
         <div class="container mx-auto">
@@ -284,6 +284,7 @@
                                 @endif
 
                                 <!-- Collect Button -->
+                    
                                 @if (auth()->check() && optional(auth()->user()->promotions)->contains($promotion->id))
                                     <button disabled
                                         class="w-full bg-gray-700 text-gray-400 px-5 py-3 rounded-lg cursor-not-allowed">

@@ -177,10 +177,29 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Collect button functionality (this extends your existing code)
+    // Collect Promotion Code
     document.querySelectorAll('.collect-promotion-button').forEach(button => {
         button.addEventListener('click', async function (event) {
             event.preventDefault(); // Prevent the default form submission
+
+            // More aggressive prevention of duplicate submissions
+            if (this.disabled || this.classList.contains('processing') ||
+                this.getAttribute('data-processing') === 'true') {
+                return;
+            }
+
+            // Mark as processing in multiple ways
+            this.setAttribute('data-processing', 'true');
+            this.classList.add('processing');
+            this.disabled = true;
+
+            // Disable ALL buttons with the same promotion code immediately
+            document.querySelectorAll(`[data-promotion-code="${this.dataset.promotionCode}"]`).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('processing');
+                btn.setAttribute('data-processing', 'true');
+            });
+
 
             const promotionCode = this.dataset.promotionCode;
             const form = document.getElementById(`collect-promotion-form-${promotionCode}`) ||
@@ -188,68 +207,34 @@ document.addEventListener('DOMContentLoaded', function () {
             const url = form.action;
             const formData = new FormData(form);
 
-            try {
-                // Send the AJAX request
-                const response = await fetch(url, {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}', // Include CSRF token
-                        'Accept': 'application/json', // Expect JSON response
-                    },
-                });
-
-                // Parse the JSON response
-                const data = await response.json();
-
-                if (data.success) {
-                    // Update all buttons with the same promotion code
-                    document.querySelectorAll(`[data-promotion-code="${promotionCode}"]`).forEach(btn => {
-                        btn.disabled = true;
-                        // For regular buttons
-                        if (btn.parentElement.id.includes('collect-promotion-form')) {
-                            btn.textContent = 'Collected';
-                            btn.classList.remove('bg-yellow-400', 'hover:bg-yellow-500');
-                            btn.classList.add('bg-gray-700', 'text-gray-400', 'cursor-not-allowed');
-                        }
-                        // For compact buttons
-                        else {
-                            btn.textContent = 'Collected';
-                            btn.classList.remove('bg-yellow-400', 'hover:bg-yellow-500');
-                            btn.classList.add('bg-gray-700', 'text-gray-400', 'cursor-not-allowed');
-                        }
-                    });
-
-                    // Show a success message using SweetAlert2
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Success',
-                        text: data.message || 'Promotion code collected successfully!',
-                        timer: 3000, // Auto-close after 3 seconds
-                        showConfirmButton: false,
-                    });
-                } else {
-                    // Show an error message using SweetAlert2
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: data.message || 'Failed to collect promotion code.',
-                        timer: 3000, // Auto-close after 3 seconds
-                        showConfirmButton: false,
-                    });
+            // Update all buttons with the same promotion code
+            document.querySelectorAll(`[data-promotion-code="${promotionCode}"]`).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('processing'); // Remove processing class
+                // For regular buttons
+                if (btn.parentElement.id.includes('collect-promotion-form')) {
+                    btn.textContent = 'Collected';
+                    btn.classList.remove('bg-yellow-400', 'hover:bg-yellow-500');
+                    btn.classList.add('bg-gray-700', 'text-gray-400', 'cursor-not-allowed');
                 }
-            } catch (error) {
-                console.error('Error:', error);
+                // For compact buttons
+                else {
+                    btn.textContent = 'Collected';
+                    btn.classList.remove('bg-yellow-400', 'hover:bg-yellow-500');
+                    btn.classList.add('bg-gray-700', 'text-gray-400', 'cursor-not-allowed');
+                }
+            });
 
-                // Show a generic error message using SweetAlert2
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: 'An error occurred. Please try again.',
-                    timer: 3000, // Auto-close after 3 seconds
-                    showConfirmButton: false,
-                });
-            }
+            // Show a success message using SweetAlert2
+            Swal.fire({
+                icon: 'success',
+                title: 'Success',
+                text: data.message || 'Promotion code collected successfully!',
+                timer: 3000, // Auto-close after 3 seconds
+                showConfirmButton: false,
+            });
+
+
         });
     });
 });

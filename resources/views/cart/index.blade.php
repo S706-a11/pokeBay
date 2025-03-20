@@ -113,12 +113,17 @@
                             </button>
                             <div class="mt-4">
                                 <span class="text-white">Applied Promo Code: </span>
-                                <span id="applied-promo"
-                                    class="bg-yellow-400 text-gray-900 font-bold px-3 py-1 rounded-lg {{ isset($appliedPromotion) ? '' : 'hidden' }}">
-                                    {{ $appliedPromotion['code'] ?? '' }}
-                                </span>
+                                <div class="flex items-center">
+                                    <span id="applied-promo"
+                                        class="bg-yellow-400 text-gray-900 font-bold px-3 py-1 rounded-lg {{ isset($appliedPromotion) ? '' : 'hidden' }}">
+                                        {{ $appliedPromotion['code'] ?? '' }}
+                                    </span>
+                                    <button id="remove-promo" type="button"
+                                        class="ml-2 bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white px-3 py-1 rounded-lg transition duration-300 transform hover:scale-105 {{ isset($appliedPromotion) ? '' : 'hidden' }}">
+                                        Remove
+                                    </button>
+                                </div>
                             </div>
-
 
                             <!-- Promo Code Popup -->
                             <div id="promo-code-popup"
@@ -145,7 +150,6 @@
                                     </button>
                                 </div>
                             </div>
-
                         </div>
                     </form>
 

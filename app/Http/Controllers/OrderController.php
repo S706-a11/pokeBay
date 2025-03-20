@@ -31,12 +31,50 @@ class OrderController extends Controller
             return $item->quantity * $item->pokemon->price;
         });
 
-        // Create a new order
+        // Fetch active promotions
+        $promotions = Promotion::where('active', true)
+            ->where('starts_at', '<=', now())
+            ->where('expires_at', '>=', now())
+            ->get();
+
+        $totalDiscount = 0;
+
+        // Apply promotions
+        foreach ($promotions as $promotion) {
+            // Check if the promotion is applicable (e.g., minimum order amount)
+            if ($totalPrice >= $promotion->condition_value) {
+                // Calculate discount based on promotion type
+                if ($promotion->discount_type === 'percentage') {
+                    $discountAmount = ($totalPrice * $promotion->discount_value) / 100;
+                } else {
+                    $discountAmount = $promotion->discount_value;
+                }
+
+                // Add discount to total discount
+                $totalDiscount += $discountAmount;
+
+                // Record promotion usage
+                DB::table('order_promotions')->insert([
+                    'order_id' => null, // Will be updated after order creation
+                    'promotion_id' => $promotion->id,
+                    'discount_amount' => $discountAmount,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        }
+
+        // Create a new order with the discounted total
         $order = Order::create([
             'user_id' => Auth::id(),
-            'total_price' => $totalPrice,
+            'total_price' => $totalPrice - $totalDiscount,
             'status' => 'pending',
         ]);
+
+        // Update order_id in order_promotions table
+        DB::table('order_promotions')
+            ->whereNull('order_id')
+            ->update(['order_id' => $order->id]);
 
         // Process each cart item
         foreach ($cartItems as $cartItem) {
