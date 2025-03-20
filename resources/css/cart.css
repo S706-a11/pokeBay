@@ -72,24 +72,28 @@
     }
 }
 
-#promo-code-popup {
-    display: none;
-    /* Start hidden */
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.5);
-    justify-content: center;
-    align-items: center;
-}
 
 #promo-code-popup.flex {
     display: flex;
     /* Show popup */
 }
 
+/* Hide scrollbar for Chrome, Safari, and Opera */
+#promo-code-popup ul::-webkit-scrollbar {
+    display: none;
+}
+
+/* Hide scrollbar for IE, Edge, and Firefox */
+#promo-code-popup ul {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+}
+
+/* Ensure the list is scrollable */
+#promo-code-popup ul {
+    overflow-y: auto;
+    max-height: 16rem; /* Adjust as needed */
+}
 
 /* Hover Scale Effect */
 .hover-scale:hover {

@@ -27,7 +27,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         // Add a small delay for the loading animation to be visible
         await new Promise(resolve => setTimeout(resolve, 600));
 
-        const response = await fetch(`/stats-pokemons/${pokemonId}`);
+        const response = await fetch(`/pokemons/stats-pokemons/${pokemonId}`);
+
         const data = await response.json();
 
         // Calculate total stats

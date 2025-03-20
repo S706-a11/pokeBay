@@ -129,53 +129,55 @@
                                 </div>
                             </div>
 
-                            <!-- Promo Code Popup -->
-                            <div id="promo-code-popup"
-                                class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 transition-opacity duration-300 ease-in-out opacity-0 scale-95 flex items-center justify-center p-4">
-                                <div
-                                    class="bg-gradient-to-br from-gray-800 to-gray-900 p-6 rounded-2xl shadow-xl w-full max-w-md mx-auto transform transition-transform duration-300">
-                                    <h2 class="text-2xl font-bold text-yellow-400 mb-6 text-center">Select a Promo Code</h2>
 
-                                    <div class="max-h-64 overflow-y-auto">
-                                        <ul class="space-y-4">
-                                            @foreach ($collectedPromoCodes as $promo)
-                                                <li
-                                                    class="flex items-center justify-between p-4 rounded-xl shadow-md border border-gray-600 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 transition duration-300">
-                                                    <div>
-                                                        <span class="text-lg font-bold text-white">{{ $promo->code }}</span>
-                                                        @if($promo->discount_type == 'percentage')
-                                                            <p class="text-sm text-gray-300">{{ $promo->discount_value }}% off</p>
-                                                        @else
-                                                            <p class="text-sm text-gray-300">
-                                                                ${{ number_format($promo->discount_value, 2) }} off</p>
-                                                        @endif
-                                                        <p class="text-xs text-gray-400">Expires:
-                                                            {{ \Carbon\Carbon::parse($promo->expires_at)->format('M d, Y') }}
-                                                        </p>
-                                                    </div>
-                                                    <button type="button"
-                                                        class="select-promo-code bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-gray-900 font-bold px-4 py-2 rounded-lg transition duration-300 transform hover:scale-105"
-                                                        data-promo-code="{{ $promo->code }}">
-                                                        Use
-                                                    </button>
-                                                </li>
-                                            @endforeach
-                                            @if(count($collectedPromoCodes) == 0)
-                                                <li class="p-4 text-center text-gray-300">
-                                                    No promo codes available
-                                                </li>
-                                            @endif
-                                        </ul>
-                                    </div>
 
-                                    <!-- Close Button -->
-                                    <button type="button" id="close-promo-code-popup"
-                                        class="mt-6 w-full bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white p-3 rounded-lg font-bold transition duration-300 transform hover:scale-105">
-                                        Close
-                                    </button>
+                        </div>
+
+                        <!-- Promo Code Popup -->
+                        <div id="promo-code-popup"
+                            class="fixed inset-0 bg-black bg-opacity-50 hidden opacity-0 scale-95 z-50 transition-opacity duration-300 ease-in-out flex items-center justify-center p-4">
+                            <div
+                                class="bg-gradient-to-br from-gray-800 to-gray-900 p-6 rounded-2xl shadow-xl w-full max-w-md mx-auto transform transition-transform duration-300">
+                                <h2 class="text-2xl font-bold text-yellow-400 mb-6 text-center">Select a Promo Code</h2>
+
+                                <div class="max-h-64 overflow-y-auto">
+                                    <ul class="space-y-4">
+                                        @foreach ($collectedPromoCodes as $promo)
+                                            <li
+                                                class="flex items-center justify-between p-4 rounded-xl shadow-md border border-gray-600 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 transition duration-300">
+                                                <div>
+                                                    <span class="text-lg font-bold text-white">{{ $promo->code }}</span>
+                                                    @if($promo->discount_type == 'percentage')
+                                                        <p class="text-sm text-gray-300">{{ $promo->discount_value }}% off</p>
+                                                    @else
+                                                        <p class="text-sm text-gray-300">
+                                                            ${{ number_format($promo->discount_value, 2) }} off</p>
+                                                    @endif
+                                                    <p class="text-xs text-gray-400">Expires:
+                                                        {{ \Carbon\Carbon::parse($promo->expires_at)->format('M d, Y') }}
+                                                    </p>
+                                                </div>
+                                                <button type="button"
+                                                    class="select-promo-code bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-gray-900 font-bold px-4 py-2 rounded-lg transition duration-300 transform hover:scale-105"
+                                                    data-promo-code="{{ $promo->code }}">
+                                                    Use
+                                                </button>
+                                            </li>
+                                        @endforeach
+                                        @if(count($collectedPromoCodes) == 0)
+                                            <li class="p-4 text-center text-gray-300">
+                                                No promo codes available
+                                            </li>
+                                        @endif
+                                    </ul>
                                 </div>
-                            </div>
 
+                                <!-- Close Button -->
+                                <button type="button" id="close-promo-code-popup"
+                                    class="mt-6 w-full bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white p-3 rounded-lg font-bold transition duration-300 transform hover:scale-105">
+                                    Close
+                                </button>
+                            </div>
                         </div>
                     </form>
 
