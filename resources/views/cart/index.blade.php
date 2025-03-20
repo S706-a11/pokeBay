@@ -100,17 +100,20 @@
                     </div>
                     <hr class="my-6 border-gray-600">
 
+
                     <!-- Promo Code Form -->
                     <form id="apply-promo-form" action="{{ route('cart.apply-promo') }}" method="POST">
                         @csrf
-                        <input type="hidden" name="promo_code" id="promo">
+                        <input type="hidden" name="promo_code" id="promo_code_input">
                         <div class="group hover-scale">
                             <label for="promo" class="block text-sm font-medium text-gray-300 mb-2">Have a promo code?</label>
+
                             <!-- Promo Code Popup Trigger Button -->
                             <button id="promo-code-popup-trigger" type="button"
                                 class="bg-gradient-to-r from-yellow-400 to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-gray-900 font-bold px-4 py-2 rounded-lg transition duration-300 transform hover:scale-105">
                                 Use Collected Promo Code
                             </button>
+
                             <div class="mt-4">
                                 <span class="text-white">Applied Promo Code: </span>
                                 <div class="flex items-center">
@@ -127,24 +130,43 @@
 
                             <!-- Promo Code Popup -->
                             <div id="promo-code-popup"
-                                class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+                                class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
                                 <div
                                     class="bg-gradient-to-br from-gray-800 to-gray-900 p-6 rounded-2xl shadow-xl w-full max-w-md">
                                     <h2 class="text-2xl font-bold text-yellow-400 mb-6">Select a Promo Code</h2>
-                                    <ul class="space-y-4">
-                                        @foreach ($collectedPromoCodes as $promo)
-                                            <li
-                                                class="flex items-center justify-between p-4 rounded-xl shadow-md border border-gray-600 bg-gradient-to-r from-gray-700 to-gray-800 hover-scale">
-                                                <span class="text-lg font-bold text-white">{{ $promo->code }}</span>
-                                                <button type="button"
-                                                    class="select-promo-code bg-gradient-to-r from-green-400 to-green-600 text-gray-900 font-bold px-4 py-2 rounded-lg transition duration-300 transform hover:scale-105"
-                                                    data-promo-code="{{ $promo->code }}">
-                                                    Use
-                                                </button>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                    <button id="close-promo-code-popup"
+                                    <div class="max-h-64 overflow-y-auto">
+                                        <ul class="space-y-4">
+                                            @foreach ($collectedPromoCodes as $promo)
+                                                <li
+                                                    class="flex items-center justify-between p-4 rounded-xl shadow-md border border-gray-600 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 transition duration-300">
+                                                    <div>
+                                                        <span class="text-lg font-bold text-white">{{ $promo->code }}</span>
+                                                        @if($promo->discount_type == 'percentage')
+                                                            <p class="text-sm text-gray-300">{{ $promo->discount_value }}% off</p>
+                                                        @else
+                                                            <p class="text-sm text-gray-300">
+                                                                ${{ number_format($promo->discount_value, 2) }} off</p>
+                                                        @endif
+                                                        <p class="text-xs text-gray-400">Expires:
+                                                            {{ \Carbon\Carbon::parse($promo->expires_at)->format('M d, Y') }}
+                                                        </p>
+
+                                                    </div>
+                                                    <button type="button"
+                                                        class="select-promo-code bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 text-gray-900 font-bold px-4 py-2 rounded-lg transition duration-300 transform hover:scale-105"
+                                                        data-promo-code="{{ $promo->code }}">
+                                                        Use
+                                                    </button>
+                                                </li>
+                                            @endforeach
+                                            @if(count($collectedPromoCodes) == 0)
+                                                <li class="p-4 text-center text-gray-300">
+                                                    No promo codes available
+                                                </li>
+                                            @endif
+                                        </ul>
+                                    </div>
+                                    <button type="button" id="close-promo-code-popup"
                                         class="mt-6 w-full bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white p-3 rounded-lg font-bold transition duration-300 transform hover:scale-105">
                                         Close
                                     </button>

@@ -115,18 +115,13 @@
                         </div>
                     @endif
 
-                    <!-- Tax -->
-                    <div class="p-4 flex justify-between items-center border-b border-gray-700">
-                        <span class="text-lg text-gray-300">Tax</span>
-                        <span class="text-lg font-medium text-white">${{ number_format($order->tax ?? 0, 2) }}</span>
-                    </div>
-
                     <!-- Grand Total -->
                     <div class="p-4 flex justify-between items-center bg-gray-700">
                         <span class="text-xl font-semibold text-white">Grand Total</span>
                         <span class="text-2xl font-bold text-green-400">${{ number_format($order->total_price, 2) }}</span>
                     </div>
                 </div>
+
             </div>
 
             <!-- Bottom Actions -->

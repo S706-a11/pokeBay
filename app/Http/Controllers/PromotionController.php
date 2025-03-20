@@ -102,10 +102,18 @@ class PromotionController extends Controller
         }
 
         // Check if the user has already collected this promotion
-        if ($user->promotions()->where('promotion_id', $promotion->id)->exists()) {
+        $alreadyCollected = $user->promotions()->where('promotion_id', $promotion->id)->exists();
+
+        // Check if already used (based on promotion_usages)
+        $alreadyUsed = \DB::table('promotion_usages')
+            ->where('user_id', $user->id)
+            ->where('promotion_id', $promotion->id)
+            ->exists();
+
+        if ($alreadyCollected || $alreadyUsed) {
             return response()->json([
                 'success' => false,
-                'message' => 'You have already collected this promotion code.',
+                'message' => 'You have already collected or used this promotion code.',
             ], 400);
         }
 
@@ -115,7 +123,7 @@ class PromotionController extends Controller
             'updated_at' => now(),
         ]);
 
-        
+
         return response()->json([
             'success' => true,
             'message' => 'Promotion code collected successfully.',
