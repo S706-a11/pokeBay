@@ -31,7 +31,6 @@ document.addEventListener('DOMContentLoaded', function () {
     function showPopup() {
         promoPopup.classList.remove('hidden');
         promoPopup.classList.add('flex', 'items-center', 'justify-center');
-        // Add animation effect
         setTimeout(() => {
             promoPopup.classList.remove('opacity-0', 'scale-95');
             promoPopup.classList.add('opacity-100', 'scale-100');
@@ -39,13 +38,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function hidePopup() {
-        // Add animation effect
         promoPopup.classList.remove('opacity-100', 'scale-100');
         promoPopup.classList.add('opacity-0', 'scale-95');
         setTimeout(() => {
             promoPopup.classList.add('hidden');
             promoPopup.classList.remove('flex');
-        }, 300);
+        }, 300); // Match the duration of the transition
     }
 
     // Clear promo code when the user exits the page
