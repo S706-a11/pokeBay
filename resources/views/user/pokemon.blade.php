@@ -31,7 +31,7 @@
             </div>
 
             <!-- Pokémon Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 ">
                 @foreach ($pokemons as $pokemon)
                     <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-2xl overflow-hidden shadow-lg border border-gray-700 group hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
                         <!-- Card Header with Types -->
@@ -54,9 +54,9 @@
                                 <div class="h-3 w-3 rounded-full bg-red-500 border border-white"></div>
                             </div>
                         </div>
-                        
+
                         <!-- Pokémon Image with Background -->
-                        <div class="relative p-6 flex justify-center items-center">
+                        <a class="relative p-6 flex justify-center items-center" href="{{ route('pokemons.index', $pokemon->pokemon->id) }}">
                             <div class="absolute inset-0 opacity-10 bg-center bg-no-repeat bg-contain" 
                                 style="background-image: url('{{ asset('images/pokeball-bg.png') }}')"></div>
                             @php
@@ -65,8 +65,8 @@
                             @endphp
                             <img class="w-40 h-40 object-contain transform transition-transform group-hover:scale-110 z-10"
                                 src="{{ @getimagesize($threeDModelUrl) ? $threeDModelUrl : $imageUrl }}"
-                                alt="{{ $pokemon->pokemon->name }}">
-                        </div>
+                                alt="{{ $pokemon->pokemon->name }}">    
+                        </a>
                         
                         <!-- Pokémon Details -->
                         <div class="p-4 bg-gray-900 border-t border-gray-800">
