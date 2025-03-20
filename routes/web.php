@@ -82,6 +82,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/promotions/collect/{code}', [PromotionController::class, 'collectPromotionCode'])
         ->name('promotions.collect');
+    Route::post('/cart/clear-promo', [CartController::class, 'clearPromo'])->name('cart.clear-promo');
 });
 
 Route::middleware(['auth'])->group(function () {

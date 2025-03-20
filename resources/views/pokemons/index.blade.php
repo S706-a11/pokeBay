@@ -283,24 +283,47 @@
                                         Ending Soon</div>
                                 @endif
 
+                                    
                                 <!-- Collect Button -->
-                    
-                                @if (auth()->check() && optional(auth()->user()->promotions)->contains($promotion->id))
-                                    <button disabled
-                                        class="w-full bg-gray-700 text-gray-400 px-5 py-3 rounded-lg cursor-not-allowed">
-                                        Collected
-                                    </button>
-                                @else
-                                    <form id="collect-promotion-form-{{ $promotion->code }}"
-                                        action="{{ route('promotions.collect', ['code' => $promotion->code]) }}" method="POST">
-                                        @csrf
-                                        <button type="submit"
-                                            class="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-5 py-3 rounded-lg transition-colors collect-promotion-button"
-                                            data-promotion-code="{{ $promotion->code }}">
-                                            Collect Code
-                                        </button>
-                                    </form>
-                                @endif
+                                @php
+    $hasCollected = auth()->check() && optional(auth()->user()->promotions)->contains($promotion->id);
+    $hasUsed = auth()->check() && optional(auth()->user()->promotionUsages)->contains('promotion_id', $promotion->id);
+@endphp
+
+@if ($hasUsed)
+    <button
+        type="button"
+        disabled
+        class="w-full bg-red-500 text-white px-5 py-3 rounded-lg cursor-not-allowed collect-promotion-button used"
+        data-promotion-code="{{ $promotion->code }}"
+    >
+        Used
+    </button>
+@elseif ($hasCollected)
+    <button
+        type="button"
+        disabled
+        class="w-full bg-gray-700 text-gray-400 px-5 py-3 rounded-lg cursor-not-allowed collect-promotion-button processing"
+        data-promotion-code="{{ $promotion->code }}"
+        data-processing="true"
+    >
+        Collected
+    </button>
+@else
+    <form id="collect-promotion-form-{{ $promotion->code }}"
+          action="{{ route('promotions.collect', ['code' => $promotion->code]) }}"
+          method="POST">
+        @csrf
+        <button
+            type="submit"
+            class="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-5 py-3 rounded-lg transition-colors collect-promotion-button"
+            data-promotion-code="{{ $promotion->code }}"
+        >
+            Collect Code
+        </button>
+    </form>
+@endif
+
                             </div>
                         </div>
                     </div>

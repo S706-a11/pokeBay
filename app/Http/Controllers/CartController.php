@@ -132,7 +132,28 @@ class CartController extends Controller
 
         // Get applied promotion from session
         $appliedPromotion = session('applied_promotion');
-        $discountAmount = $appliedPromotion['discount_amount'] ?? 0;
+        $discountAmount = 0;
+
+        // Recalculate discount if a promo code is applied
+        if ($appliedPromotion) {
+            $promotion = Promotion::find($appliedPromotion['id']);
+            if ($promotion) {
+                $discountAmount = $this->calculateDiscount($promotion, $cartTotal);
+                // Update the session with the new discount amount
+                session([
+                    'applied_promotion' => [
+                        'id' => $promotion->id,
+                        'code' => $promotion->code,
+                        'discount_amount' => $discountAmount,
+                        'discount_type' => $promotion->discount_type,
+                        'discount_value' => $promotion->discount_value,
+                    ],
+                ]);
+            } else {
+                // If the promotion is no longer valid, clear it from the session
+                session()->forget('applied_promotion');
+            }
+        }
 
         // Fetch all collected promotions (no conditions)
         $collectedPromoCodes = $user->promotions()
@@ -146,13 +167,15 @@ class CartController extends Controller
             'cartTotal' => $cartTotal,
             'discountAmount' => $discountAmount,
             'finalTotal' => $cartTotal - $discountAmount,
-            'collectedPromoCodes' => $collectedPromoCodes, // Pass all collected promotions
+            'collectedPromoCodes' => $collectedPromoCodes,
             'appliedPromotion' => $appliedPromotion,
         ]);
     }
 
     public function applyPromo(Request $request)
     {
+
+        $user = $request->user();
         // Check if this is a removal request
         if ($request->has('remove_promo')) {
             session()->forget('applied_promotion');
@@ -187,6 +210,8 @@ class CartController extends Controller
             ], 400);
         }
 
+        session()->forget('applied_promotion');
+
         // Calculate discount
         $cartTotal = $this->calculateCartTotal($user->cart->cartItems);
         $discountAmount = $this->calculateDiscount($promotion, $cartTotal);
@@ -197,6 +222,8 @@ class CartController extends Controller
                 'id' => $promotion->id,
                 'code' => $promotion->code,
                 'discount_amount' => $discountAmount,
+                'discount_type' => $promotion->discount_type,
+                'discount_value' => $promotion->discount_value,
             ],
         ]);
 
@@ -205,15 +232,20 @@ class CartController extends Controller
             'message' => 'Promotion code applied successfully!',
             'discount_amount' => $discountAmount,
             'new_total' => $cartTotal - $discountAmount,
+            'discount_type' => $promotion->discount_type,
+            'discount_value' => $promotion->discount_value,
         ]);
     }
 
     private function calculateDiscount($promotion, $cartTotal)
     {
         if ($promotion->discount_type === 'percentage') {
-            return $cartTotal * ($promotion->discount_value / 100);
-        } else {
-            return min($promotion->discount_value, $cartTotal); // Ensure discount doesn't exceed cart total
+            // Calculate percentage discount
+            $discountAmount = $cartTotal * ($promotion->discount_value / 100);
+            return round($discountAmount, 2); // Round to 2 decimal places
+        } else { // fixed_amount
+            // For fixed amounts, ensure discount doesn't exceed cart total
+            return min($promotion->discount_value, $cartTotal);
         }
     }
 
@@ -222,5 +254,24 @@ class CartController extends Controller
         return $cartItems->sum(function ($item) {
             return $item->pokemon->price * $item->quantity;
         });
+    }
+
+    public function clearPromo(Request $request)
+    {
+        // Check if the request is to clear the promo code
+        if ($request->input('clear_promo')) {
+            // Remove the applied promotion from the session
+            session()->forget('applied_promotion');
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Promo code cleared successfully.'
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid request.'
+        ], 400);
     }
 }

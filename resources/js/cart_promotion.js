@@ -1,154 +1,138 @@
 document.addEventListener('DOMContentLoaded', function () {
-    // Get all required elements
     const promoPopupTrigger = document.getElementById('promo-code-popup-trigger');
     const promoPopup = document.getElementById('promo-code-popup');
     const closePromoPopup = document.getElementById('close-promo-code-popup');
-    const promoInput = document.getElementById('promo');
-    const applyPromoForm = document.getElementById('apply-promo-form');
-    const appliedPromoSpan = document.getElementById('applied-promo');
-    const removePromoBtn = document.getElementById('remove-promo');
-    const discountAmount = document.getElementById('discount-amount');
-    const totalAmount = document.getElementById('total-amount');
-
-    // Open Popup
-    if (promoPopupTrigger) {
-        promoPopupTrigger.addEventListener('click', function () {
-            promoPopup.classList.remove('hidden');
-            promoPopup.classList.add('flex');
-        });
-    }
-
-    // Close Popup
-    if (closePromoPopup) {
-        closePromoPopup.addEventListener('click', function () {
-            promoPopup.classList.add('hidden');
-            promoPopup.classList.remove('flex');
-        });
-    }
-
-    // Handle promo code selection
+    const promoCodeInput = document.getElementById('promo_code_input');
+    const appliedPromoElement = document.getElementById('applied-promo');
+    const removePromoButton = document.getElementById('remove-promo');
     const selectPromoButtons = document.querySelectorAll('.select-promo-code');
-    selectPromoButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-            const promoCode = this.getAttribute('data-promo-code');
-            promoInput.value = promoCode;
+    const applyPromoForm = document.getElementById('apply-promo-form');
 
-            // Get the CSRF token
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-            // Create FormData object
-            const formData = new FormData(applyPromoForm);
-
-            // Send AJAX request
-            fetch(applyPromoForm.action, {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': csrfToken
-                },
-                body: formData
-            })
-                .then(function (response) {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.json();
-                })
-                .then(function (data) {
-                    if (data.success) {
-                        // Update UI with success
-                        appliedPromoSpan.textContent = promoCode;
-                        appliedPromoSpan.classList.remove('hidden');
-                        removePromoBtn.classList.remove('hidden');
-
-                        // Update discount and total
-                        if (discountAmount) {
-                            discountAmount.textContent = `-$${data.discount_amount.toFixed(2)}`;
-                            discountAmount.classList.add('text-green-400');
-                            setTimeout(() => {
-                                discountAmount.classList.remove('text-green-400');
-                            }, 1500);
-                        }
-
-                        if (totalAmount) {
-                            totalAmount.textContent = `$${data.new_total.toFixed(2)}`;
-                            totalAmount.classList.add('animate-pulse');
-                            setTimeout(() => {
-                                totalAmount.classList.remove('animate-pulse');
-                            }, 1500);
-                        }
-                    } else {
-                        // Show error message
-                        alert(data.message || 'Failed to apply promo code');
-                    }
-                })
-                .catch(function (error) {
-                    console.error('Error:', error);
-                    alert('An error occurred while applying the promo code');
-                });
-
-            // Hide popup
-            promoPopup.classList.add('hidden');
-            promoPopup.classList.remove('flex');
+    // Clear promo code when the user exits the page
+    window.addEventListener('beforeunload', function () {
+        fetch('{{ route("cart.clear-promo") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ clear_promo: true })
+        }).then(response => {
+            if (response.ok) {
+                console.log('Promo code cleared successfully.');
+            }
+        }).catch(error => {
+            console.error('Error clearing promo code:', error);
         });
     });
 
-    // Handle remove promo code
-    if (removePromoBtn) {
-        removePromoBtn.addEventListener('click', function () {
-            // Get the CSRF token
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    // Open popup
+    promoPopupTrigger.addEventListener('click', function () {
+        promoPopup.classList.remove('hidden');
+        promoPopup.classList.add('flex');
+    });
 
-            // Create FormData
+    // Close popup
+    closePromoPopup.addEventListener('click', function () {
+        promoPopup.classList.add('hidden');
+        promoPopup.classList.remove('flex');
+    });
+
+    // Select promo code
+    selectPromoButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            const promoCode = this.getAttribute('data-promo-code');
+            promoCodeInput.value = promoCode;
+
+            // Submit form via AJAX
             const formData = new FormData();
-            formData.append('_token', csrfToken);
-            formData.append('remove_promo', 'true');
+            formData.append('promo_code', promoCode);
+            formData.append('_token', document.querySelector('input[name="_token"]').value);
 
-            // Send AJAX request
             fetch(applyPromoForm.action, {
                 method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': csrfToken
-                },
                 body: formData
             })
-                .then(function (response) {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.json();
-                })
-                .then(function (data) {
+                .then(response => response.json())
+                .then(data => {
                     if (data.success) {
-                        // Update UI
-                        appliedPromoSpan.textContent = '';
-                        appliedPromoSpan.classList.add('hidden');
-                        removePromoBtn.classList.add('hidden');
-                        promoInput.value = '';
+                        // Update the UI
+                        appliedPromoElement.textContent = promoCode;
+                        appliedPromoElement.classList.remove('hidden');
+                        removePromoButton.classList.remove('hidden');
 
-                        // Reset discount and update total
-                        if (discountAmount) {
-                            discountAmount.textContent = '-$0.00';
-                        }
+                        // Update discount and total
+                        document.getElementById('discount-amount').textContent = '-$' + data.discount_amount.toFixed(2);
+                        document.getElementById('total-amount').textContent = '$' + data.new_total.toFixed(2);
 
-                        if (totalAmount) {
-                            totalAmount.textContent = `$${data.new_total.toFixed(2)}`;
-                            totalAmount.classList.add('animate-pulse');
-                            setTimeout(() => {
-                                totalAmount.classList.remove('animate-pulse');
-                            }, 1500);
-                        }
+                        // Show success message
+                        const successMessage = document.createElement('div');
+                        successMessage.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow-lg';
+                        successMessage.textContent = data.message;
+                        document.body.appendChild(successMessage);
+
+                        setTimeout(() => {
+                            successMessage.remove();
+                        }, 3000);
                     } else {
-                        alert(data.message || 'Failed to remove promo code');
+                        // Show error message
+                        const errorMessage = document.createElement('div');
+                        errorMessage.className = 'fixed bottom-4 right-4 bg-red-500 text-white px-4 py-2 rounded shadow-lg';
+                        errorMessage.textContent = data.message;
+                        document.body.appendChild(errorMessage);
+
+                        setTimeout(() => {
+                            errorMessage.remove();
+                        }, 3000);
                     }
+
+                    // Close popup
+                    promoPopup.classList.add('hidden');
+                    promoPopup.classList.remove('flex');
                 })
-                .catch(function (error) {
+                .catch(error => {
                     console.error('Error:', error);
-                    alert('An error occurred while removing the promo code');
                 });
         });
-    }
+    });
+
+    // Remove promo code
+    removePromoButton.addEventListener('click', function () {
+        const formData = new FormData();
+        formData.append('remove_promo', true);
+        formData.append('_token', document.querySelector('input[name="_token"]').value);
+
+        fetch(applyPromoForm.action, {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update the UI
+                    appliedPromoElement.textContent = '';
+                    appliedPromoElement.classList.add('hidden');
+                    removePromoButton.classList.add('hidden');
+
+                    // Update discount and total
+                    document.getElementById('discount-amount').textContent = '-$0.00';
+                    document.getElementById('total-amount').textContent = '$' + data.new_total.toFixed(2);
+
+                    // Show success message
+                    const successMessage = document.createElement('div');
+                    successMessage.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow-lg';
+                    successMessage.textContent = data.message;
+                    document.body.appendChild(successMessage);
+
+                    setTimeout(() => {
+                        successMessage.remove();
+                    }, 3000);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+    });
 
     // Close popup when clicking outside
     window.addEventListener('click', function (event) {

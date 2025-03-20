@@ -182,24 +182,14 @@ document.addEventListener('DOMContentLoaded', function () {
         button.addEventListener('click', async function (event) {
             event.preventDefault(); // Prevent the default form submission
 
-            // More aggressive prevention of duplicate submissions
             if (this.disabled || this.classList.contains('processing') ||
                 this.getAttribute('data-processing') === 'true') {
                 return;
             }
 
-            // Mark as processing in multiple ways
             this.setAttribute('data-processing', 'true');
             this.classList.add('processing');
             this.disabled = true;
-
-            // Disable ALL buttons with the same promotion code immediately
-            document.querySelectorAll(`[data-promotion-code="${this.dataset.promotionCode}"]`).forEach(btn => {
-                btn.disabled = true;
-                btn.classList.add('processing');
-                btn.setAttribute('data-processing', 'true');
-            });
-
 
             const promotionCode = this.dataset.promotionCode;
             const form = document.getElementById(`collect-promotion-form-${promotionCode}`) ||
@@ -207,34 +197,45 @@ document.addEventListener('DOMContentLoaded', function () {
             const url = form.action;
             const formData = new FormData(form);
 
-            // Update all buttons with the same promotion code
-            document.querySelectorAll(`[data-promotion-code="${promotionCode}"]`).forEach(btn => {
-                btn.disabled = true;
-                btn.classList.remove('processing'); // Remove processing class
-                // For regular buttons
-                if (btn.parentElement.id.includes('collect-promotion-form')) {
-                    btn.textContent = 'Collected';
-                    btn.classList.remove('bg-yellow-400', 'hover:bg-yellow-500');
-                    btn.classList.add('bg-gray-700', 'text-gray-400', 'cursor-not-allowed');
+            try {
+                
+                if (response.ok && data.success) {
+                    // Update all buttons with the same promotion code
+                    document.querySelectorAll(`[data-promotion-code="${promotionCode}"]`).forEach(btn => {
+                        btn.disabled = true;
+                        btn.classList.remove('processing');
+                        btn.setAttribute('data-processing', 'true');
+                        btn.textContent = 'Collected';
+                        btn.classList.remove('bg-yellow-400', 'hover:bg-yellow-500');
+                        btn.classList.add('bg-gray-700', 'text-gray-400', 'cursor-not-allowed');
+                    });
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: data.message || 'Promotion code collected successfully!',
+                        timer: 3000,
+                        showConfirmButton: false,
+                    });
+                } else {
+                    throw new Error(data.message || 'Failed to collect the promotion code.');
                 }
-                // For compact buttons
-                else {
-                    btn.textContent = 'Collected';
-                    btn.classList.remove('bg-yellow-400', 'hover:bg-yellow-500');
-                    btn.classList.add('bg-gray-700', 'text-gray-400', 'cursor-not-allowed');
-                }
-            });
 
-            // Show a success message using SweetAlert2
-            Swal.fire({
-                icon: 'success',
-                title: 'Success',
-                text: data.message || 'Promotion code collected successfully!',
-                timer: 3000, // Auto-close after 3 seconds
-                showConfirmButton: false,
-            });
+            } catch (error) {
+                // Re-enable the button in case of failure
+                document.querySelectorAll(`[data-promotion-code="${promotionCode}"]`).forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('processing');
+                    btn.removeAttribute('data-processing');
+                });
 
-
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops!',
+                    text: error.message || 'Something went wrong while collecting the promotion.',
+                });
+            }
         });
     });
+
 });
